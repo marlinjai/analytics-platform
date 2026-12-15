@@ -57,7 +57,7 @@ Open [http://localhost:3000](http://localhost:3000).
 docker compose up -d
 ```
 
-See [Self-Hosting Guide](docs/public/self-hosting.md) for full details.
+Self-hosting is internal only: see [docs/internal/self-hosting.md](docs/internal/self-hosting.md).
 
 ## Package Structure
 
