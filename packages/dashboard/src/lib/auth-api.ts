@@ -123,14 +123,20 @@ function resolveRequiredRole(requiredRoles?: string[]): CompanyRequirement {
 }
 
 /**
- * Project (site) API keys carry implicit admin over their OWN project, but must
- * not perform OWNER-only destructive lifecycle ops (project reset / deletion).
- * A route flags those by requiring `owner` without `admin`; deny a project key
- * there, and allow it on every read/write/admin route as before.
+ * A project (site) key (`ap_live_`/`ap_test_`) is embedded in every page that
+ * runs the tracker, so any visitor can read it. It may therefore only send
+ * events (/api/collect, /api/ingest) and read the public config; it is refused
+ * on every management route. Management needs a signed-in session or a
+ * company service-account key (`sk_live_`). Decided 2026-12-15 (option A of the
+ * project-key question): before this, a project key had admin over its own
+ * project (keys, allowed origins, settings, experiments, flags, funnels).
  */
-function projectKeyForbidden(requiredRoles?: string[]): boolean {
-  return Boolean(requiredRoles?.includes('owner') && !requiredRoles.includes('admin'));
-}
+const PROJECT_KEY_REFUSED: AuthResult = {
+  authenticated: false,
+  error:
+    'Project keys (ap_live_, ap_test_) can only send events. Use a company service-account key (sk_live_) or sign in.',
+  status: 403,
+};
 
 /**
  * Authenticate a request via session (lumitra_session cookie) or API key.
@@ -138,8 +144,8 @@ function projectKeyForbidden(requiredRoles?: string[]): boolean {
  * 1. Try session cookie -> verifySession() -> per-project decision from the
  *    payload's effective_roles (no FGA)
  * 2. If no session, try API key from X-API-Key header
- * 3. Project keys (`ap_live_`/`ap_test_`): the key's projectId must match the
- *    route's, and they carry implicit admin over their OWN project only
+ * 3. Project keys (`ap_live_`/`ap_test_`): always refused (403). They are public
+ *    by design and may only send events and read the public config
  * 4. Service-account keys (`sk_live_`): verifyApiKey() -> the SAME door + company
  *    role check the session path runs, against the key's scoped company. There is
  *    no OpenFGA call on either path (decision 2: one decision plane)
@@ -205,15 +211,7 @@ export async function authenticateRequest(
     return { authenticated: true, userId: `service_account:${keyInfo.principalId}`, projectId };
   }
 
-  if (keyInfo.projectId !== projectId) {
-    return { authenticated: false, error: 'API key does not belong to this project', status: 403 };
-  }
-
-  if (projectKeyForbidden(requiredRoles)) {
-    return { authenticated: false, error: 'Forbidden', status: 403 };
-  }
-
-  return { authenticated: true, userId: `apikey:${keyInfo.keyId}`, projectId };
+  return PROJECT_KEY_REFUSED;
 }
 
 /**

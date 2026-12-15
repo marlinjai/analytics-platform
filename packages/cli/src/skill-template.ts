@@ -15,7 +15,7 @@ on the Lumitra analytics platform directly from your development environment.
 ## Setup
 
 Credentials are read from environment variables:
-- \`LUMITRA_API_KEY\` or \`NEXT_PUBLIC_ANALYTICS_API_KEY\` -- Project-level API key (\`ap_live_\` prefix)
+- \`LUMITRA_API_KEY\` or \`NEXT_PUBLIC_ANALYTICS_API_KEY\` -- Project key (\`ap_live_\` prefix). Public: it goes into the page for the tracker and can only send events
 - \`LUMITRA_ACCOUNT_KEY\` -- Company-scoped auth-brain service-account key (\`sk_live_\` prefix) for cross-project operations within one company
 - \`LUMITRA_PROJECT_ID\` or \`NEXT_PUBLIC_ANALYTICS_PROJECT_ID\` -- Project UUID
 - \`LUMITRA_ENDPOINT\` -- API base URL (default: https://analytics.lumitra.co)
@@ -24,12 +24,12 @@ Credentials are read from environment variables:
 
 All API calls use the \`X-API-Key\` header:
 \`\`\`
-X-API-Key: ap_live_xxxxx      # project-level (single project access)
+X-API-Key: ap_live_xxxxx      # project key: sending events only (/api/collect, /api/ingest)
 X-API-Key: sk_live_xxxxx      # company-scoped (all projects IN THAT COMPANY + can create projects there)
 \`\`\`
 
 ### Key types
-- **Project keys** (\`ap_live_\`, \`ap_test_\`): Scoped to a single project. Can manage experiments, flags, and ingest events for that project.
+- **Project keys** (\`ap_live_\`, \`ap_test_\`): public by design (they sit in the page), so they can only send events and read the public config. Every management call (experiments, flags, funnels, keys, settings) answers 403 with a project key.
 - **Company keys** (\`sk_live_\`): auth-brain service-account keys scoped to ONE company. They reach every project in that company and can create projects there, subject to the service account's role on it. Use for CI/CD, agent automation, and Claude Code integrations.
 
   A key CANNOT reach another company: that is the same boundary a signed-in user has, applied to machines. For a second company, mint a second key. Keys are minted in auth-brain (https://auth.lumitra.co), NOT in analytics: creating credentials is the identity service's job.
@@ -345,7 +345,7 @@ echo "API Key: $API_KEY"
 
 When asked to create an A/B test:
 
-1. Read env vars for credentials (\`LUMITRA_API_KEY\` / \`NEXT_PUBLIC_ANALYTICS_API_KEY\` and \`LUMITRA_PROJECT_ID\` / \`NEXT_PUBLIC_ANALYTICS_PROJECT_ID\`)
+1. Read env vars for credentials (\`LUMITRA_ACCOUNT_KEY\` for management, and \`LUMITRA_PROJECT_ID\` / \`NEXT_PUBLIC_ANALYTICS_PROJECT_ID\`). Never use the project key (\`LUMITRA_API_KEY\`) for these calls: it is refused
 2. Create the experiment via POST to \`/api/projects/{projectId}/experiments\`
 3. Add one or more conversion goals via POST to \`.../experiments/{experimentId}/goals\`
 4. Generate integration code for the project's framework (React, Vanilla JS, etc.)
@@ -357,7 +357,7 @@ Example using curl:
 # Step 1: Create experiment
 EXPERIMENT=$(curl -s -X POST \\
   "\${LUMITRA_ENDPOINT}/api/projects/\${LUMITRA_PROJECT_ID}/experiments" \\
-  -H "X-API-Key: \${LUMITRA_API_KEY}" \\
+  -H "X-API-Key: \${LUMITRA_ACCOUNT_KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{
     "key": "hero-cta-test",
@@ -375,7 +375,7 @@ EXPERIMENT_ID=$(echo "$EXPERIMENT" | jq -r '.experiment.id')
 # Step 2: Add goal
 curl -s -X POST \\
   "\${LUMITRA_ENDPOINT}/api/projects/\${LUMITRA_PROJECT_ID}/experiments/\${EXPERIMENT_ID}/goals" \\
-  -H "X-API-Key: \${LUMITRA_API_KEY}" \\
+  -H "X-API-Key: \${LUMITRA_ACCOUNT_KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "Signup Click",
@@ -387,7 +387,7 @@ curl -s -X POST \\
 # Step 3: Start experiment
 curl -s -X POST \\
   "\${LUMITRA_ENDPOINT}/api/projects/\${LUMITRA_PROJECT_ID}/experiments/\${EXPERIMENT_ID}/start" \\
-  -H "X-API-Key: \${LUMITRA_API_KEY}"
+  -H "X-API-Key: \${LUMITRA_ACCOUNT_KEY}"
 \`\`\`
 
 ### Checking experiment results
@@ -401,7 +401,7 @@ When asked to check results:
 \`\`\`bash
 curl -s \\
   "\${LUMITRA_ENDPOINT}/api/projects/\${LUMITRA_PROJECT_ID}/experiments/\${EXPERIMENT_ID}/results" \\
-  -H "X-API-Key: \${LUMITRA_API_KEY}" | jq .
+  -H "X-API-Key: \${LUMITRA_ACCOUNT_KEY}" | jq .
 \`\`\`
 
 ### Stopping an experiment
@@ -409,7 +409,7 @@ curl -s \\
 \`\`\`bash
 curl -s -X POST \\
   "\${LUMITRA_ENDPOINT}/api/projects/\${LUMITRA_PROJECT_ID}/experiments/\${EXPERIMENT_ID}/stop" \\
-  -H "X-API-Key: \${LUMITRA_API_KEY}" \\
+  -H "X-API-Key: \${LUMITRA_ACCOUNT_KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{ "winnerVariant": "green-cta" }'
 \`\`\`
@@ -425,7 +425,7 @@ When asked to create a feature flag:
 \`\`\`bash
 curl -s -X POST \\
   "\${LUMITRA_ENDPOINT}/api/projects/\${LUMITRA_PROJECT_ID}/flags" \\
-  -H "X-API-Key: \${LUMITRA_API_KEY}" \\
+  -H "X-API-Key: \${LUMITRA_ACCOUNT_KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{
     "key": "new-checkout",
@@ -441,14 +441,14 @@ curl -s -X POST \\
 # Enable the flag
 curl -s -X PATCH \\
   "\${LUMITRA_ENDPOINT}/api/projects/\${LUMITRA_PROJECT_ID}/flags/\${FLAG_ID}" \\
-  -H "X-API-Key: \${LUMITRA_API_KEY}" \\
+  -H "X-API-Key: \${LUMITRA_ACCOUNT_KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{ "enabled": true }'
 
 # Update rollout percentage
 curl -s -X PATCH \\
   "\${LUMITRA_ENDPOINT}/api/projects/\${LUMITRA_PROJECT_ID}/flags/\${FLAG_ID}" \\
-  -H "X-API-Key: \${LUMITRA_API_KEY}" \\
+  -H "X-API-Key: \${LUMITRA_ACCOUNT_KEY}" \\
   -H "Content-Type: application/json" \\
   -d '{ "rollout_percentage": 50 }'
 \`\`\`

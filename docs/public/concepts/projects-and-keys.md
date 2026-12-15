@@ -26,7 +26,7 @@ A project key is sent in the `X-API-Key` header. Create and revoke keys in **Set
 
 Both are used the same way. The dashboard filters by environment and defaults to `production`.
 
-A project key is meant to sit in your page, so anyone can read it: treat it as public, never as a secret. Limit where it is accepted with allowed origins (below), and revoke or rotate it in **Settings** if it is abused. A key issued for a whole company (see the [command-line tool](/analytics/guides/cli)) cannot send events.
+A project key is meant to sit in your page, so anyone can read it: treat it as public, never as a secret. It can therefore only send events and read the project's public config. Every management request (experiments, flags, funnels, keys, settings, results) answers `403` with a project key; use a company account key from the [command-line tool](/analytics/guides/cli) or sign in to the dashboard. Limit where the project key is accepted with allowed origins (below), and revoke or rotate it in **Settings** if it is abused. A company account key cannot send events.
 
 ## Allowed origins
 

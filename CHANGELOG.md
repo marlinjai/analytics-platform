@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+- **Project keys can only send events.** A project key (`ap_live_`, `ap_test_`) sits in every page that runs the tracker, so any visitor can read it, yet it had admin rights over its own project: it could create and revoke keys, change allowed origins and settings, edit experiments, flags, funnels and test links, and read experiment results. It is now refused (`403`) on every management route; management needs a signed-in session or a company service-account key (`sk_live_`). The skill installed by `lumitra analytics init` uses the service-account key for every management call.
+
 ### Changed
 - **`@marlinjai/analytics-core`** 1.0.1, **`@marlinjai/analytics-tracker`** 1.4.1 and **`@marlinjai/analytics-react`** 1.0.1: patch releases with no code change, published through the `publish.yml` workflow to validate the re-created npm Trusted Publisher (OpenID Connect, no token) of each package before npm's validation deadline.
 
