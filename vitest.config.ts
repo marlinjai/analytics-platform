@@ -26,6 +26,8 @@ export default defineConfig({
       'packages/react/vitest.config.ts',
       // node SDK tests
       'packages/node/vitest.config.ts',
+      // CLI tests (version reporting)
+      'packages/cli/vitest.config.ts',
     ],
   },
 });

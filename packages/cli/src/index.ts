@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, unlink
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { SKILL_TEMPLATE } from './skill-template.js';
+import { readCliVersion } from './version.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -556,7 +557,7 @@ function printHelp(): void {
   log(`  ${CYAN}lumitra --version${RESET}                                Show version`);
   log('');
   log('Authentication:');
-  log(`  Set ${CYAN}LUMITRA_ACCOUNT_KEY${RESET} to an account key from the analytics dashboard.`);
+  log(`  Set ${CYAN}LUMITRA_ACCOUNT_KEY${RESET} to a company service-account key minted in Lumitra accounts (https://auth.lumitra.co).`);
   log(`  ${DIM}(A cached ~/.lumitra/credentials.json from an earlier version is still honored.)${RESET}`);
   log('');
   log(`  ${DIM}You can also set LUMITRA_ACCOUNT_KEY and LUMITRA_ENDPOINT${RESET}`);
@@ -578,7 +579,7 @@ async function main(): Promise<void> {
   }
 
   if (args.includes('--version') || args.includes('-v')) {
-    log('2.0.0');
+    log(readCliVersion());
     return;
   }
 

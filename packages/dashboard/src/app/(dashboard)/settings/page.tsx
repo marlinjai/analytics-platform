@@ -761,6 +761,7 @@ export default function SettingsPage() {
   init({
     projectId: '${selectedProjectId}',
     endpoint: 'https://analytics.lumitra.co/api/collect',
+    apiKey: '${revealedKey}',
   });
 </script>`}
                     </pre>
@@ -770,6 +771,7 @@ export default function SettingsPage() {
   init({
     projectId: '${selectedProjectId}',
     endpoint: 'https://analytics.lumitra.co/api/collect',
+    apiKey: '${revealedKey}',
   });
 </script>`)}
                       className="absolute right-2 top-2 rounded bg-gray-700 px-2 py-1 text-xs text-gray-300 hover:bg-gray-600 transition"
