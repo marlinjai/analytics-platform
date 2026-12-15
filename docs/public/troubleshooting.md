@@ -20,6 +20,7 @@ Start by adding `debug: true` to `init`. The tracker then logs queued events, su
 | The request answers `401` "Missing x-api-key header" | `apiKey` was not passed to `init`. | Add your project key as `apiKey`. A copied snippet from an older guide may lack it. |
 | `401` "Invalid or revoked API key" | Wrong or revoked key. | Create a new key in **Settings** and update the site. |
 | `403` "Account keys cannot be used for event ingestion" | You used a company account key. | Use a project key starting `ap_live_` or `ap_test_`. |
+| `403` "Project keys (ap_live_, ap_test_) can only send events" | You called a management endpoint (experiments, flags, funnels, keys, settings) with a project key. | Use a company account key (`sk_live_`), see the [command-line tool](/analytics/guides/cli). |
 | `403` "Event projectId does not match API key project" | `projectId` and key are from different projects. | Use the id and a key of the same project. |
 | `204` with an empty answer, nothing stored | The page's origin is not in the project's allowed origins. The server drops the events silently. | Add the host in **Settings**, Allowed Origins (see [projects and keys](/analytics/concepts/projects-and-keys)), or empty the list. |
 | `429` "Rate limit exceeded" | More than 100 requests per minute on one key. The tracker does not retry. | Check for a loop of custom events or several trackers on one page, and raise `flushInterval`. |

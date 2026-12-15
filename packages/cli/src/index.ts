@@ -5,6 +5,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { SKILL_TEMPLATE } from './skill-template.js';
 import { readCliVersion } from './version.js';
+import { writeSkillFile } from './skill-file.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -449,14 +450,11 @@ function installSkillFile(cwd: string): void {
     }
   }
 
-  if (existsSync(skillPath)) {
-    warn(`Skill file already exists at ${scopeLabel} scope — skipping`);
-    return;
-  }
-
-  mkdirSync(skillDir, { recursive: true });
-  writeFileSync(skillPath, SKILL_TEMPLATE, 'utf-8');
-  success(`Created lumitra.md skill (${scopeLabel} scope)`);
+  const result = writeSkillFile(skillPath, SKILL_TEMPLATE);
+  if (result === 'created') success(`Created lumitra.md skill (${scopeLabel} scope)`);
+  else if (result === 'updated')
+    warn(`Updated lumitra.md skill (${scopeLabel} scope); the previous copy is kept as lumitra.md.bak`);
+  else success(`lumitra.md skill is up to date (${scopeLabel} scope)`);
 }
 
 // ---------------------------------------------------------------------------
