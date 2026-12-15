@@ -47,7 +47,9 @@ export async function POST(request: NextRequest) {
   const referer = request.headers.get('referer');
   const requestOrigin = origin ?? referer;
 
-  const apiKey = request.headers.get('x-api-key');
+  // Browser beacons (sent when a page is hidden or closed) cannot set
+  // headers, so the tracker sends the same public browser key as ?key=.
+  const apiKey = request.headers.get('x-api-key') ?? request.nextUrl.searchParams.get('key');
   if (!apiKey) {
     return NextResponse.json(
       { error: 'Missing x-api-key header' },

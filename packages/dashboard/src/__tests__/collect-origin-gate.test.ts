@@ -134,4 +134,32 @@ describe('POST /api/collect — origin gating', () => {
     expect(res.status).toBe(200);
     expect(insertEvents).toHaveBeenCalledTimes(1);
   });
+
+  it('accepts the API key from the query when a beacon cannot send the header', async () => {
+    mockProjectRow([]);
+    const req = new NextRequest('http://localhost/api/collect?key=ap_live_test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8', origin: 'https://shop.example.com' },
+      body: JSON.stringify([makeEvent()]),
+    });
+
+    const res = await POST(req);
+
+    expect(res.status).toBe(200);
+    expect(validateApiKey).toHaveBeenCalledWith('ap_live_test');
+    expect(insertEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it('still answers 401 without a key in the header or the query', async () => {
+    const req = new NextRequest('http://localhost/api/collect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8', origin: 'https://shop.example.com' },
+      body: JSON.stringify([makeEvent()]),
+    });
+
+    const res = await POST(req);
+
+    expect(res.status).toBe(401);
+    expect(insertEvents).not.toHaveBeenCalled();
+  });
 });

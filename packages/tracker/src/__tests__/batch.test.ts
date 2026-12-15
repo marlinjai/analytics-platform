@@ -43,6 +43,19 @@ describe('EventBatcher', () => {
     batcher.destroy();
   });
 
+  it('sends the API key in the beacon URL and a CORS-safelisted body type', async () => {
+    const batcher = new EventBatcher('https://api.test/collect', 'ap_live_key/+=');
+    batcher.add(makeEvent());
+
+    await batcher.flush(true);
+    const [url, blob] = vi.mocked(navigator.sendBeacon).mock.calls[0] as [string, Blob];
+    expect(url).toBe('https://api.test/collect?key=ap_live_key%2F%2B%3D');
+    expect(blob.type).toBe('text/plain;charset=utf-8');
+    expect(JSON.parse(await blob.text())).toHaveLength(1);
+
+    batcher.destroy();
+  });
+
   it('falls back to fetch when sendBeacon fails', async () => {
     vi.stubGlobal('navigator', { sendBeacon: vi.fn().mockReturnValue(false) });
 

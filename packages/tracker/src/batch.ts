@@ -41,8 +41,14 @@ export class EventBatcher {
     // Only use beacon for small payloads — large ones (replay chunks) need
     // compression which requires custom headers that beacon doesn't support
     if (useBeacon && body.length <= BEACON_MAX_BYTES && typeof navigator !== 'undefined' && navigator.sendBeacon) {
-      const blob = new Blob([body], { type: 'application/json' });
-      const sent = navigator.sendBeacon(this.endpoint, blob);
+      // A beacon cannot carry the X-API-Key header, so the key travels in the
+      // query (it is the public browser key already embedded in the page).
+      // text/plain keeps the request CORS-safelisted: a cross-origin beacon
+      // gets no preflight, so a JSON content type would make it fail. Without
+      // both, /api/collect answered 401 to every page-hide flush while the
+      // browser still reported the beacon as sent, losing those events.
+      const blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
+      const sent = navigator.sendBeacon(this.beaconUrl(), blob);
       if (sent) {
         if (this.debug) console.log('[analytics] beacon sent:', batch.length, 'events');
         return;
@@ -51,6 +57,11 @@ export class EventBatcher {
     }
 
     await this.fetchWithRetry(body, batch);
+  }
+
+  private beaconUrl(): string {
+    const separator = this.endpoint.includes('?') ? '&' : '?';
+    return `${this.endpoint}${separator}key=${encodeURIComponent(this.apiKey)}`;
   }
 
   private async fetchWithRetry(body: string, batch: TrackerEvent[]): Promise<void> {
