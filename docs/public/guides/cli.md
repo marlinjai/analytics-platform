@@ -52,4 +52,4 @@ Existing different values are never overwritten. Then it prints the packages to 
 | `lumitra logout` | Remove cached credentials |
 | `lumitra --help` | Show help |
 
-By default `init` also installs a Claude Code skill file `lumitra.md` into `~/.claude/skills`. It lets that assistant manage experiments and flags through the API. Use `--project-scope` to keep it inside the project. There is no flag to skip it; if you do not want the file, create the project and key in the dashboard instead of running `init`.
+By default `init` also installs a Claude Code skill file `lumitra.md` into `~/.claude/skills`. It lets that assistant manage experiments and flags through the API. Use `--project-scope` to keep it inside the project. Running `init` again replaces an outdated skill file and keeps the previous copy as `lumitra.md.bak`. There is no flag to skip it; if you do not want the file, create the project and key in the dashboard instead of running `init`.

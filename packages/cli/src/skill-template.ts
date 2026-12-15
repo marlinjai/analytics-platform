@@ -15,8 +15,8 @@ on the Lumitra analytics platform directly from your development environment.
 ## Setup
 
 Credentials are read from environment variables:
-- \`LUMITRA_API_KEY\` or \`NEXT_PUBLIC_ANALYTICS_API_KEY\` -- Project key (\`ap_live_\` prefix). Public: it goes into the page for the tracker and can only send events
-- \`LUMITRA_ACCOUNT_KEY\` -- Company-scoped auth-brain service-account key (\`sk_live_\` prefix) for cross-project operations within one company
+- \`LUMITRA_ACCOUNT_KEY\` -- Company-scoped service-account key (\`sk_live_\` prefix). Use it for EVERY call in the API reference below
+- \`LUMITRA_API_KEY\` or \`NEXT_PUBLIC_ANALYTICS_API_KEY\` -- Project key (\`ap_live_\` prefix). Public: it goes into the page for the tracker and can only send events; never use it for the API reference below
 - \`LUMITRA_PROJECT_ID\` or \`NEXT_PUBLIC_ANALYTICS_PROJECT_ID\` -- Project UUID
 - \`LUMITRA_ENDPOINT\` -- API base URL (default: https://analytics.lumitra.co)
 
@@ -37,6 +37,8 @@ X-API-Key: sk_live_xxxxx      # company-scoped (all projects IN THAT COMPANY + c
   Note there is no longer an account-wide key spanning every company. Org-scoped keys are deliberately unsupported: entitlements attach to a company (the billing unit), so an org-scoped key carries no app grants and could never pass an app's access door.
 
 ## API Reference
+
+Every endpoint below needs the company service-account key: \`X-API-Key: \${LUMITRA_ACCOUNT_KEY}\`. A project key answers 403.
 
 ### List projects (account key required)
 \`\`\`
