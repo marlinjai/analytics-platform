@@ -1,41 +1,41 @@
 ---
-title: Analytics Platform
+title: Lumitra Analytics
+description: "Hosted analytics for your website: pageviews, click heatmaps, session replay, A/B experiments and feature flags"
+order: 0
+icon: "📈"
+summary: "Overview of Lumitra Analytics, the hosted analytics service at analytics.lumitra.co: what it measures, who it is for, how to get access and where to start."
+type: documentation
+tags: [analytics, overview]
+projects: [analytics-platform]
 ---
 
-# Analytics Platform
+# Lumitra Analytics
 
-Self-hosted analytics, heatmap, and session replay platform.
+Lumitra Analytics is a hosted service at https://analytics.lumitra.co. You add a small script to your website and see how visitors use it: which pages they open, where they click, how far they scroll, and, when you turn it on, a replay of their session. The same service runs A/B experiments and feature flags, so you can test a change and measure the result in one place.
 
-## Features
+It is for teams who run their own website or web app and want product analytics without building the pipeline themselves.
 
-- **Pageview & event tracking** — lightweight browser SDK (<6KB gzip)
-- **Click heatmaps** — visualize where users click on any page
-- **Session replay** — watch real user sessions with rrweb
-- **Privacy-first** — self-hosted, no third-party data sharing, IP hashing
-- **Real-time ingestion** — ClickHouse-powered analytics at scale
+## What you can do
 
-## Architecture
+- **Pageviews and visitors:** top pages, traffic sources, browsers, devices, countries and a live count of visitors from the last 5 minutes.
+- **[Heatmaps and scroll depth](/analytics/guides/heatmaps-and-scroll):** where visitors click, which elements get the most clicks, repeated frustrated clicks ("rage clicks") and how far people scroll.
+- **[Session replay](/analytics/guides/session-replay):** watch a recorded session, with inputs masked by default.
+- **[Experiments](/analytics/guides/experiments):** split visitors between variants in the browser, in React or on your server, and read the result.
+- **[Feature flags](/analytics/guides/feature-flags):** switch features on for a share of visitors.
+- **[Funnels and exports](/analytics/guides/funnels-and-exports):** measure drop-off between steps and download your numbers.
 
-| Component | Technology | Purpose |
-|-----------|-----------|---------|
-| Tracker SDK | TypeScript, rrweb | Browser-side data collection |
-| Dashboard | Next.js 15, React 19 | API routes + analytics UI |
-| Analytics DB | ClickHouse | Event storage & aggregation |
-| Config DB | PostgreSQL | Projects, users, API keys |
+## Get access
 
-## Quick Start
+1. Open https://analytics.lumitra.co and sign in with your Lumitra account.
+2. If the page says "Analytics access needed", an owner or admin of your company must enable the Analytics app for the company. Then reload.
+3. Create a project (a name and your site's domain) and create a project key in **Settings**.
 
-```bash
-# Clone into ERP suite
-git clone https://github.com/marlinjai/analytics-platform.git projects/analytics-platform
+The next step is the [quickstart](/analytics/quickstart), which takes about ten minutes.
 
-# Install dependencies
-cd projects/analytics-platform
-pnpm install
+## Where to go next
 
-# Start databases
-docker compose up -d postgres clickhouse
-
-# Start dashboard
-pnpm dev
-```
+- [Quickstart](/analytics/quickstart): install the tracker and see your first visit.
+- [Guides](/analytics/guides): task-based how-tos, including [consent and privacy](/analytics/guides/consent-and-privacy).
+- [Concepts](/analytics/concepts): [projects and keys](/analytics/concepts/projects-and-keys) and [exactly what data is collected](/analytics/concepts/data-collected).
+- [SDK packages](/analytics/sdk): the browser, React, Node and command-line packages.
+- [Troubleshooting](/analytics/troubleshooting) and the [changelog](/analytics/changelog).
