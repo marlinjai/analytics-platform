@@ -3,7 +3,7 @@ type: plan
 status: decided
 date: 2026-06-25
 title: Tier-1 Consent-Free + Consent-Mode Architecture (make the central claim true)
-summary: A code audit found that Tier 1 is not actually consent-free: the tracker writes to sessionStorage on init() before any consent, which legally triggers a cookie banner under German law and destroys the consent-free wedge. This plan specifies the fix: client stores nothing pre-consent, sessionization moves server-side with a secret salt, a default-deny consent signal gates all Tier-2 features, plus Global Privacy Control, retention controls, and the processor docs.
+summary: "A code audit found that Tier 1 is not actually consent-free: the tracker writes to sessionStorage on init() before any consent, which legally triggers a cookie banner under German law and destroys the consent-free wedge. This plan specifies the fix: client stores nothing pre-consent, sessionization moves server-side with a secret salt, a default-deny consent signal gates all Tier-2 features, plus Global Privacy Control, retention controls, and the processor docs."
 tags: [gdpr, eprivacy, consent, privacy, analytics-platform, session-replay]
 projects: [analytics-platform]
 ---

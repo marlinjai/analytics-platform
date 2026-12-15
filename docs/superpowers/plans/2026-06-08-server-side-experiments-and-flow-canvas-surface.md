@@ -1,6 +1,6 @@
 ---
 title: Server-Side Experiments + Unified Flow-Canvas Experiment Surface
-summary: Extend Lumitra's (already-shipped, client-side) experimentation stack to server-side frameworks via a node SDK + shared deterministic assignment, propagate server-decided variants to the browser tracker so heatmaps/replays attribute correctly, add an admin forced-variant override, and surface + configure both client and server experiments from one place (the app-flow canvas). First consumer: the lola-stories story-writer experiment.
+summary: "Extend Lumitra's (already-shipped, client-side) experimentation stack to server-side frameworks via a node SDK + shared deterministic assignment, propagate server-decided variants to the browser tracker so heatmaps/replays attribute correctly, add an admin forced-variant override, and surface + configure both client and server experiments from one place (the app-flow canvas). First consumer: the lola-stories story-writer experiment."
 type: plan
 status: in-progress
 date: 2026-06-08

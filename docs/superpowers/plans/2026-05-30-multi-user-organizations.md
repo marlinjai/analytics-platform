@@ -4,7 +4,7 @@ type: plan
 status: completed
 date: 2026-05-30
 tags: [auth, organizations, multi-tenant, rbac, auth-brain]
-summary: Add an organization layer above projects so multiple users can collaborate under a shared billing/ownership boundary. Central decision: adopt the suite-wide auth-brain service vs extend the standalone NextAuth model. Recommends an interim standalone org layer shaped to migrate onto auth-brain later.
+summary: "Add an organization layer above projects so multiple users can collaborate under a shared billing/ownership boundary. Central decision: adopt the suite-wide auth-brain service vs extend the standalone NextAuth model. Recommends an interim standalone org layer shaped to migrate onto auth-brain later."
 ---
 
 > [!done] Reality update (2026-09-10)
