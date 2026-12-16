@@ -1,3 +1,9 @@
+/**
+ * Node server SDK: server-side experiment assignment, feature flags and event ingest.
+ *
+ * @packageDocumentation
+ * @module analytics-node
+ */
 import { assign, evaluateFlag } from '@marlinjai/analytics-core';
 import type { RemoteConfig } from '@marlinjai/analytics-core';
 

@@ -1,74 +1,61 @@
-# Analytics Platform
+# Lumitra Analytics
 
-Self-hosted analytics, heatmap, and session replay platform.
+Hosted website analytics at https://analytics.lumitra.co: pageviews, click heatmaps, scroll depth, session replay, A/B experiments, feature flags and funnels. Sign-in is with a Lumitra account.
 
-## Features
+Documentation for users of the service: https://docs.lumitra.co/analytics
 
-- **Lightweight tracker** — <6KB gzip browser SDK, zero runtime dependencies
-- **Click heatmaps** — canvas-based visualization of click patterns
-- **Session replay** — rrweb-powered DOM recording and playback
-- **Privacy-first** — self-hosted, IP hashing (never stored raw), no third-party data sharing
-- **Real-time analytics** — ClickHouse-powered event ingestion and aggregation
-- **A/B testing & experimentation** — create experiments, variant assignment, Bayesian analysis
-- **Feature flags** — boolean flags, percentage rollout, multi-variant support
-- **Per-variant heatmaps & replay** — filter heatmaps and session replays by experiment variant
-- **React hooks** — `useExperiment`, `useFlag`, and more for seamless frontend integration
-- **CLI with Claude Code skills** — scaffold projects and generate AI skill definitions
+This repository holds the service and its client packages. The packages are public on npm; the service is operated by Lumitra and is not offered for self-hosting (its sign-in depends on Lumitra's account service).
+
+## Client packages (npm)
+
+| Package                                            | What it is                                                                                                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@marlinjai/analytics-tracker`](packages/tracker) | Browser tracker: pageviews, clicks and scroll after consent, session replay, client-side experiments and flags. Bundle kept under a 6 KB gzip budget (checked in CI by `scripts/check-bundle-size.sh`). |
+| [`@marlinjai/analytics-react`](packages/react)     | React hooks (`useLumitraVariant`, `useLumitraFlag`, `useLumitraTrack`, ...), server helpers (`/server`) and a Next.js middleware (`/middleware`) for flicker-free server-side variants.                 |
+| [`@marlinjai/analytics-node`](packages/node)       | Node server SDK: server-side experiment assignment, feature flags and event ingest.                                                                                                                     |
+| [`@marlinjai/analytics-core`](packages/core)       | Runtime-agnostic deterministic assignment shared by the tracker and the server SDKs.                                                                                                                    |
+| [`@marlinjai/analytics-cli`](packages/cli)         | `lumitra analytics init`: creates a project and key with a company account key and writes the environment variables.                                                                                    |
+
+Generated API reference for these packages: https://docs.lumitra.co/analytics/sdk/reference
+
+## Service packages (private)
+
+| Package              | What it is                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `packages/dashboard` | Next.js app: dashboard, ingestion (`/api/collect`, `/api/ingest`), public config and management API |
+| `packages/shared`    | Types, zod schemas, ClickHouse and PostgreSQL migrations                                            |
+| `packages/extension` | Chrome extension: heatmap overlay for any site                                                      |
+| `packages/demo`      | Test page with a traffic simulator                                                                  |
 
 ## Architecture
 
 ```
-Browser (Tracker SDK) → POST /api/collect → ClickHouse (events)
-                                          → PostgreSQL (projects, users)
-Dashboard (Next.js)   → Query APIs       → ClickHouse MVs
+Browser (tracker)   -> POST /api/collect -> ClickHouse (events, 12-month retention)
+Server (Node SDK)   -> POST /api/ingest  -> ClickHouse
+Dashboard (Next.js) -> query APIs        -> ClickHouse and PostgreSQL (projects, keys, experiments)
+Sign-in             -> Lumitra accounts (auth-brain)
 ```
 
-## Tech Stack
+| Layer        | Technology                               |
+| ------------ | ---------------------------------------- |
+| Tracker      | TypeScript, rrweb (optional, for replay) |
+| Dashboard    | Next.js 15, React 19, Tailwind CSS v4    |
+| Event store  | ClickHouse 24                            |
+| Config store | PostgreSQL 16                            |
+| Sign-in      | Lumitra accounts (auth-brain)            |
 
-| Layer | Technology |
-|-------|-----------|
-| Tracker SDK | TypeScript, rrweb (optional) |
-| Dashboard | Next.js 15, React 19, Tailwind CSS v4 |
-| Analytics DB | ClickHouse 24 |
-| Config DB | PostgreSQL 16 |
-| Auth | NextAuth v5 |
+## Development
 
-## Getting Started
+Local development needs access to Lumitra's secrets manager (Infisical) and a Lumitra account; see [AGENTS.md](AGENTS.md) for commands and [docs/internal](docs/internal) for the internal setup notes.
 
 ```bash
-# Install dependencies
 pnpm install
-
-# Start databases and initialize schemas
-./scripts/setup.sh
-
-# Copy and edit environment config
-cp .env.example .env
-
-# Start development
+./scripts/setup.sh   # start the local databases and apply schemas
 pnpm dev
+pnpm test            # unit tests (vitest)
+pnpm typecheck
+pnpm lint
 ```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Production
-
-```bash
-docker compose up -d
-```
-
-Self-hosting is internal only: see [docs/internal/self-hosting.md](docs/internal/self-hosting.md).
-
-## Package Structure
-
-| Package | Name | Description |
-|---------|------|-------------|
-| `packages/shared` | `@analytics-platform/shared` | Types, schemas, DDL (private) |
-| `packages/tracker` | `@marlinjai/analytics-tracker` | Browser SDK (published) |
-| `packages/dashboard` | `@analytics-platform/dashboard` | Next.js app (private) |
-| `packages/react` | `@marlinjai/analytics-react` | React SDK with hooks for experiments and feature flags (published) |
-| `packages/cli` | `@marlinjai/analytics-cli` | CLI setup tool with Claude Code skill generator (published) |
-| `packages/demo` | `@analytics-platform/demo` | Test page with traffic simulator (private) |
 
 ## License
 

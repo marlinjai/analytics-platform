@@ -1,3 +1,9 @@
+/**
+ * Deterministic experiment assignment and flag evaluation shared by the tracker and the server SDKs.
+ *
+ * @packageDocumentation
+ * @module analytics-core
+ */
 export { murmurhash3 } from './hash.js';
 export { assign, evaluateFlag } from './assign.js';
 export type {

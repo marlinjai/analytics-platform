@@ -1,0 +1,30 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "tsconfig": "./tsconfig.typedoc.json",
+  "entryPoints": [
+    "packages/tracker/src/index.ts",
+    "packages/react/src/index.ts",
+    "packages/react/src/server.ts",
+    "packages/react/src/middleware.ts",
+    "packages/node/src/index.ts",
+    "packages/core/src/index.ts"
+  ],
+  "out": "docs/public/sdk/reference",
+  "plugin": ["typedoc-plugin-markdown", "./scripts/typedoc-frontmatter.mjs"],
+  "outputFileStrategy": "modules",
+  "readme": "none",
+  "disableSources": true,
+  "excludeExternals": true,
+  "externalPattern": ["**/node_modules/**"],
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "hidePageHeader": true,
+  "hideBreadcrumbs": true,
+  "useCodeBlocks": true,
+  "parametersFormat": "table",
+  "interfacePropertiesFormat": "table",
+  "typeDeclarationFormat": "table",
+  "enumMembersFormat": "table",
+  "entryFileName": "index",
+  "validation": { "notExported": false, "invalidLink": true }
+}

@@ -1,7 +1,7 @@
 import type { VariantAssignments } from './variants.js';
 
 /**
- * QA / admin forced-variant override (WS-F / D4).
+ * QA / admin forced-variant override.
  *
  * One philosophy: a QA/admin can preview a SPECIFIC arm of a LIVE experiment
  * without their session polluting the results. This module is the wire format

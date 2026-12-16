@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "paths": {
+      "@marlinjai/analytics-core": ["packages/core/src/index.ts"],
+      "@marlinjai/analytics-tracker": ["packages/tracker/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/core/src",
+    "packages/tracker/src",
+    "packages/react/src",
+    "packages/node/src"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/__tests__/**",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
+}

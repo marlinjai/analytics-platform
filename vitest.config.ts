@@ -28,6 +28,8 @@ export default defineConfig({
       'packages/node/vitest.config.ts',
       // CLI tests (version reporting)
       'packages/cli/vitest.config.ts',
+      // generated public docs (SDK reference currency)
+      'scripts/vitest.config.ts',
     ],
   },
 });
