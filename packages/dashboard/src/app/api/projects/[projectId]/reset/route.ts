@@ -25,12 +25,18 @@ export async function DELETE(request: NextRequest, { params }: Params) {
 
   // Delete all events + materialized view data for this project
   await Promise.all([
-    ch.command({ query: `ALTER TABLE analytics.events DELETE WHERE project_id = '${projectId}'` }),
-    ch.command({ query: `ALTER TABLE analytics.heatmap_selectors_mv DELETE WHERE project_id = '${projectId}'` }),
+    ch.command({
+      query: 'ALTER TABLE analytics.events DELETE WHERE project_id = {projectId: UUID}',
+      query_params: { projectId },
+    }),
+    ch.command({
+      query: 'ALTER TABLE analytics.heatmap_selectors_mv DELETE WHERE project_id = {projectId: UUID}',
+      query_params: { projectId },
+    }),
   ]);
 
   return NextResponse.json({
     ok: true,
-    message: 'All analytics data for this project has been deleted. ClickHouse mutations are async — data will disappear within seconds.',
+    message: 'All analytics data for this project has been deleted. ClickHouse deletes in the background, so the data disappears within seconds.',
   });
 }

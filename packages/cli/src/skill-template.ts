@@ -150,6 +150,14 @@ Prerequisites (returns 400 if not met):
 - Must have at least 2 variants
 - Must have at least 1 goal
 
+Starting a paused experiment resumes it and keeps its original start time.
+
+### Pause experiment
+\`\`\`
+POST {endpoint}/api/projects/{projectId}/experiments/{experimentId}/pause
+\`\`\`
+No body required. Only a \`running\` experiment can be paused (400 otherwise). While paused, the tracker config does not list it, so no new visitor is assigned a variant. Resume with start.
+
 ### Get results
 \`\`\`
 GET {endpoint}/api/projects/{projectId}/experiments/{experimentId}/results

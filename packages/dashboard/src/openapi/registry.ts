@@ -703,12 +703,29 @@ export const operations: ApiOperation[] = [
     path: `${EXP}/start`,
     tag: 'Experiments',
     summary: 'Start an experiment',
-    description: 'Starts a draft or resumes a paused experiment. It needs at least one goal.',
+    description: 'Starts a draft or resumes a paused experiment, keeping the start time of a resumed one. It needs at least one goal.',
     ...svc('member'),
     params: experimentParams,
     responses: managed(
       res('The running experiment.', z.object({ experiment: experimentSchema }).strict()),
       { 400: err('The experiment is not a draft or paused, or it has no goal.') },
+      'experiment',
+    ),
+  },
+  {
+    operationId: 'pauseExperiment',
+    method: 'post',
+    path: `${EXP}/pause`,
+    tag: 'Experiments',
+    summary: 'Pause an experiment',
+    description:
+      'Pauses a running experiment: the tracker config stops listing it, so no new visitor gets a variant. ' +
+      'Resume it with the start operation; its start time is kept.',
+    ...svc('member'),
+    params: experimentParams,
+    responses: managed(
+      res('The paused experiment.', z.object({ experiment: experimentSchema }).strict()),
+      { 400: err('The experiment is not running.') },
       'experiment',
     ),
   },

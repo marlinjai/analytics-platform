@@ -58,10 +58,11 @@ export async function POST(request: NextRequest, { params }: Params) {
     );
   }
 
+  // Resuming a paused experiment keeps its original start.
   const [updated] = await db`
     UPDATE experiments
     SET status = 'running',
-        started_at = now()
+        started_at = COALESCE(started_at, now())
     WHERE id = ${experimentId} AND project_id = ${projectId}
     RETURNING *
   `;

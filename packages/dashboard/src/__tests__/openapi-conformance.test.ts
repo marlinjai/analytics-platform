@@ -192,7 +192,16 @@ describe('documented responses match the running API', () => {
     await call('getProjectConfig', 404, { params: { projectId: UNKNOWN_ID } });
     await call('getProjectConfig', 404, { params: { projectId: 'not-a-uuid' } });
 
+    const command = vi.fn(async () => undefined);
+    clickhouse.command = command;
     await call('resetProjectData', 200, { key: ADMIN, params });
+    // The project id travels as a query parameter, never inside the SQL text.
+    expect(command).toHaveBeenCalledTimes(2);
+    for (const [arg] of command.mock.calls as unknown as [{ query: string; query_params: unknown }][]) {
+      expect(arg.query).not.toContain(projectId);
+      expect(arg.query).toContain('{projectId: UUID}');
+      expect(arg.query_params).toEqual({ projectId });
+    }
     await call('deleteProject', 200, { key: ADMIN, params });
     await call('getProject', 404, { key: ADMIN, params });
   });
@@ -263,6 +272,18 @@ describe('documented responses match the running API', () => {
     await call('listGoals', 200, { key, params });
     await call('startExperiment', 200, { key, params });
     await call('startExperiment', 400, { key, params, error: /Cannot start/ });
+    const startedAt = () => fake.tables.experiments!.find((e) => e.id === params.experimentId)!.started_at;
+    const started = startedAt();
+    expect(started).toBeInstanceOf(Date);
+    await call('pauseExperiment', 403, { key: KEYS.viewer, params });
+    await call('pauseExperiment', 200, { key, params });
+    expect((await call('getProjectConfig', 200, { params: { projectId } })).experiments).toHaveLength(0);
+    await call('pauseExperiment', 400, { key, params, error: /Cannot pause/ });
+    await call('pauseExperiment', 404, { key, params: { ...params, experimentId: UNKNOWN_ID } });
+    await call('pauseExperiment', 404, { key, params: { ...params, experimentId: 'not-a-uuid' } });
+    await call('startExperiment', 200, { key, params });
+    expect(startedAt()).toEqual(started);
+    expect((await call('getProjectConfig', 200, { params: { projectId } })).experiments).toHaveLength(1);
     await call('updateExperiment', 400, { key, params, body: { targeting: { percentage: 50 } }, error: /draft/ });
 
     chRows.next = [
