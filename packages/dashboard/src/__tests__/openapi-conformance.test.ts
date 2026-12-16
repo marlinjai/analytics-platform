@@ -285,6 +285,8 @@ describe('documented responses match the running API', () => {
     await call('stopExperiment', 400, { key, params, body: { winnerVariant: 'blue' }, error: /winnerVariant/ });
     await call('stopExperiment', 400, { key, params, body: { winnerVariant: 7 }, error: /Validation failed/ });
     await call('stopExperiment', 400, { key, params, rawBody: '{', error: /Invalid JSON/ });
+    // A misspelled field is refused, not dropped (which would stop without a winner).
+    await call('stopExperiment', 400, { key, params, body: { winner: 'green' }, error: /Validation failed/ });
     const stopped = await call('stopExperiment', 200, { key, params, body: { winnerVariant: 'green' } });
     expect(stopped.experiment).toMatchObject({ status: 'completed', winner_variant: 'green' });
     await call('stopExperiment', 400, { key, params, error: /Cannot stop/ });
@@ -334,6 +336,8 @@ describe('documented responses match the running API', () => {
     const got = await call('getFunnel', 200, { key, params, query: 'from=2026-12-01T00:00:00Z' });
     expect(got.results.map((r: { sessions: number }) => r.sessions)).toEqual([40, 12]);
     await call('getFunnel', 400, { key, params, query: 'from=last-week', error: /Validation failed/ });
+    // Dates and zone-less timestamps are accepted (normalised to UTC).
+    await call('getFunnel', 200, { key, params, query: 'from=2026-12-01&to=2026-12-02T12:00:00' });
     await call('getFunnel', 404, { key, params: { ...params, funnelId: UNKNOWN_ID } });
     await call('deleteFunnel', 200, { key, params });
     await call('deleteFunnel', 404, { key, params });

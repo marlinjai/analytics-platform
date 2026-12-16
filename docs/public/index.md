@@ -38,4 +38,5 @@ The next step is the [quickstart](/analytics/quickstart), which takes about ten 
 - [Guides](/analytics/guides): task-based how-tos, including [consent and privacy](/analytics/guides/consent-and-privacy).
 - [Concepts](/analytics/concepts): [projects and keys](/analytics/concepts/projects-and-keys) and [exactly what data is collected](/analytics/concepts/data-collected).
 - [SDK packages](/analytics/sdk): the browser, React, Node and command-line packages.
+- [HTTP API reference](/analytics/api): every public endpoint (sending events, project config, management with a company service-account key), with a downloadable OpenAPI file.
 - [Troubleshooting](/analytics/troubleshooting) and the [changelog](/analytics/changelog).

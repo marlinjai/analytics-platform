@@ -877,7 +877,8 @@ export const operations: ApiOperation[] = [
     path: `${P}/funnels/{funnelId}`,
     tag: 'Funnels',
     summary: 'Get a funnel with its results',
-    description: 'Counts production sessions in the range, by default the last 30 days.',
+    description:
+      'Counts production sessions in the range, by default the last 30 days. `from` and `to` take an ISO 8601 date (`2026-12-01`) or timestamp; a timestamp without a zone is read as UTC.',
     ...svc('viewer'),
     params: funnelParams,
     query: funnelRangeQuerySchema,
@@ -901,7 +902,7 @@ export const operations: ApiOperation[] = [
           })
           .strict(),
       ),
-      { 400: err('`from` or `to` is not an ISO 8601 UTC timestamp.') },
+      { 400: err('`from` or `to` is not an ISO 8601 date or timestamp.') },
       'funnel',
     ),
   },

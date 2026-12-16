@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
 import { createGoalSchema } from '@/lib/api-schemas';
-import { isUuid, notFound } from '@/lib/route-input';
-import { readJsonBody } from '@/lib/route-input';
+import { isUuid, notFound, readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; experimentId: string }> };
 

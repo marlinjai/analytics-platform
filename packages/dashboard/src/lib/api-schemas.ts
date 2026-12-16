@@ -40,9 +40,13 @@ export const updateExperimentSchema = z.object({
   minSessionsPerVariant: z.number().int().min(1).max(100000).optional(),
 });
 
-export const stopExperimentSchema = z.object({
-  winnerVariant: z.string().min(1).optional(),
-});
+// strict: a misspelled field ({ winner: ... }) is refused instead of silently
+// completing the experiment without a winner.
+export const stopExperimentSchema = z
+  .object({
+    winnerVariant: z.string().min(1).optional(),
+  })
+  .strict();
 
 export const createGoalSchema = z.object({
   name: z.string().min(1).max(128),
@@ -83,10 +87,25 @@ export const createFunnelSchema = z.object({
   steps: z.array(funnelStepSchema).min(2).max(10),
 });
 
+// A date (2026-12-01), a timestamp with Z or an offset, or a timestamp without
+// a zone (read as UTC). The route normalises every form to UTC ISO 8601.
+const rangeBound = z.union([
+  z.iso.datetime({ offset: true }),
+  z.iso.datetime({ local: true }),
+  z.iso.date(),
+]);
+
 export const funnelRangeQuerySchema = z.object({
-  from: z.iso.datetime().optional(),
-  to: z.iso.datetime().optional(),
+  from: rangeBound.optional(),
+  to: rangeBound.optional(),
 });
+
+/** UTC ISO 8601 for a validated range bound; a bound without a zone is UTC. */
+export function toUtcIso(bound: string): string {
+  const hasZone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(bound);
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(bound);
+  return new Date(isDateOnly || hasZone ? bound : `${bound}Z`).toISOString();
+}
 
 export const createTestLinkSchema = z.object({
   label: z.string().min(1),

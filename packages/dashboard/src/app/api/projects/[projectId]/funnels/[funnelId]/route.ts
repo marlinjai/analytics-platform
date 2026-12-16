@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
-import { funnelRangeQuerySchema } from '@/lib/api-schemas';
+import { funnelRangeQuerySchema, toUtcIso } from '@/lib/api-schemas';
 import { isUuid, notFound } from '@/lib/route-input';
 import { computeFunnelResults, type FunnelStep } from '@/lib/queries/funnels';
 
@@ -30,8 +30,8 @@ export async function GET(request: NextRequest, { params }: Params) {
   }
 
   // Date range from the query (optional, defaults to the last 30 days). A value
-  // that is not an ISO 8601 UTC timestamp is refused here: ClickHouse would
-  // reject it and the caller would get a 500.
+  // that is not an ISO 8601 date or timestamp is refused here: ClickHouse would
+  // reject it and the caller would get a 500. Accepted forms are normalised to UTC.
   const sp = request.nextUrl.searchParams;
   const range = funnelRangeQuerySchema.safeParse({
     from: sp.get('from') ?? undefined,
@@ -43,8 +43,10 @@ export async function GET(request: NextRequest, { params }: Params) {
       { status: 400 },
     );
   }
-  const from = range.data.from ?? new Date(Date.now() - 30 * 86400000).toISOString();
-  const to = range.data.to ?? new Date().toISOString();
+  const from = range.data.from
+    ? toUtcIso(range.data.from)
+    : new Date(Date.now() - 30 * 86400000).toISOString();
+  const to = range.data.to ? toUtcIso(range.data.to) : new Date().toISOString();
 
   const steps = funnel.steps as FunnelStep[];
   const results = await computeFunnelResults(projectId, steps, { from, to });
