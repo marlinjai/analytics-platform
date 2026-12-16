@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import type { getDb } from '@/lib/db';
 
 /**
  * Input guards shared by the API routes, so malformed input answers 4xx
@@ -33,4 +34,26 @@ export async function readJsonBody(
       response: NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 }),
     };
   }
+}
+
+/**
+ * The answer when a guarded lifecycle UPDATE (start, pause, stop) changed no
+ * row: 404 when the experiment is gone, else 400 naming its current status.
+ */
+export async function lifecycleConflict(
+  db: ReturnType<typeof getDb>,
+  projectId: string,
+  experimentId: string,
+  action: 'start' | 'pause' | 'stop',
+  allowed: string,
+) {
+  const [current] = await db`
+    SELECT status FROM experiments
+    WHERE id = ${experimentId} AND project_id = ${projectId}
+  `;
+  if (!current) return notFound();
+  return NextResponse.json(
+    { error: `Cannot ${action} an experiment with status "${String(current.status)}". Must be ${allowed}.` },
+    { status: 400 },
+  );
 }

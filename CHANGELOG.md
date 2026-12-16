@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - **Pausing an experiment did nothing.** The dashboard's Pause button sent a status the update route ignores, then showed "paused" while the experiment kept running and assigning visitors. New `POST /api/projects/{projectId}/experiments/{experimentId}/pause` (member role) pauses a running experiment, so the tracker config stops listing it; resuming through `start` keeps its original start time instead of resetting it. The experiment page now shows the server's error when start, pause, resume, stop or delete fails, instead of ignoring it.
+- **Start, pause and stop are safe against each other.** Each checked the status and then wrote without the check, so a resume racing a stop could revive a completed experiment (still carrying its winner) and serve it again. Their updates are now guarded by status; the request that loses answers 400 with the current status.
 - **Test links failed in production.** The `test_links` table was declared only in `postgres-ddl.ts`, which no deployment runs; migration `022-postgres.sql` creates it. A test now fails when a table declared there has no migration.
 - **Project reset** passes the project id to ClickHouse as a query parameter instead of writing it into the SQL text.
 - **Settings quick-setup snippet** now includes the new key as `apiKey`. Without it every event from the copied snippet answered 401.

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
-import { isUuid, notFound } from '@/lib/route-input';
+import { isUuid, lifecycleConflict, notFound } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; experimentId: string }> };
 
@@ -63,9 +63,11 @@ export async function POST(request: NextRequest, { params }: Params) {
     UPDATE experiments
     SET status = 'running',
         started_at = COALESCE(started_at, now())
-    WHERE id = ${experimentId} AND project_id = ${projectId}
+    WHERE id = ${experimentId} AND project_id = ${projectId} AND status IN ('draft', 'paused')
     RETURNING *
   `;
+  // Guarded, so a start racing a stop cannot revive a completed experiment.
+  if (!updated) return lifecycleConflict(db, projectId, experimentId, 'start', '"draft" or "paused"');
 
   return NextResponse.json({ experiment: updated });
 }

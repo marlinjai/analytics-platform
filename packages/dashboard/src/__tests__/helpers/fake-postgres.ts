@@ -51,13 +51,16 @@ const DEFAULTS: Record<string, () => Row> = {
 };
 
 const JSON_VALUE = Symbol('json');
-/** Splits on the commas outside parentheses, at any nesting depth. */
+/** Splits on the commas outside parentheses and quoted strings, at any nesting depth. */
 const splitTop = (text: string) => {
   const parts: string[] = [];
   let depth = 0;
   let start = 0;
+  let quoted = false;
   for (let i = 0; i < text.length; i++) {
-    if (text[i] === '(') depth++;
+    if (text[i] === "'") quoted = !quoted;
+    else if (quoted) continue;
+    else if (text[i] === '(') depth++;
     else if (text[i] === ')') depth--;
     else if (text[i] === ',' && depth === 0) {
       parts.push(text.slice(start, i));
@@ -95,6 +98,8 @@ export function createFakePostgres() {
       where.split(' AND ').every((cond) => {
         const isNull = /^(\w+) IS (NOT )?NULL$/.exec(cond);
         if (isNull) return (row[isNull[1]!] == null) !== Boolean(isNull[2]);
+        const inList = /^(\w+) IN \((.+)\)$/.exec(cond);
+        if (inList) return splitTop(inList[2]!).some((v) => row[inList[1]!] === value(v));
         const eq = /^(\w+) = (.+)$/.exec(cond);
         if (!eq) throw new Error(`fake postgres: unsupported condition ${cond}`);
         const expected = value(eq[2]!);

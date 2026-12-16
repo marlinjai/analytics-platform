@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
-import { isUuid, notFound } from '@/lib/route-input';
+import { isUuid, lifecycleConflict, notFound } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; experimentId: string }> };
 
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest, { params }: Params) {
 
   const db = getDb();
 
-  // One statement, so a concurrent stop or start cannot be overwritten.
+  // Guarded, so a pause racing a stop cannot reopen a completed experiment.
   const [updated] = await db`
     UPDATE experiments
     SET status = 'paused'
@@ -31,15 +31,5 @@ export async function POST(request: NextRequest, { params }: Params) {
     RETURNING *
   `;
   if (updated) return NextResponse.json({ experiment: updated });
-
-  const [experiment] = await db`
-    SELECT status FROM experiments
-    WHERE id = ${experimentId} AND project_id = ${projectId}
-  `;
-  if (!experiment) return notFound();
-
-  return NextResponse.json(
-    { error: `Cannot pause an experiment with status "${experiment.status}". Must be "running".` },
-    { status: 400 },
-  );
+  return lifecycleConflict(db, projectId, experimentId, 'pause', '"running"');
 }
