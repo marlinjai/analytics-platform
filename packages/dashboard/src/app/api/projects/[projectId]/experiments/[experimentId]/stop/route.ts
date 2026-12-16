@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
 import { stopExperimentSchema } from '@/lib/api-schemas';
-import { isUuid, notFound } from '@/lib/route-input';
+import { isUuid, lifecycleConflict, notFound } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; experimentId: string }> };
 
@@ -71,9 +71,11 @@ export async function POST(request: NextRequest, { params }: Params) {
     SET status = 'completed',
         ended_at = now(),
         winner_variant = ${winnerVariant}
-    WHERE id = ${experimentId} AND project_id = ${projectId}
+    WHERE id = ${experimentId} AND project_id = ${projectId} AND status IN ('running', 'paused')
     RETURNING *
   `;
+  // Guarded, so a stop racing another stop or a delete cannot complete twice.
+  if (!updated) return lifecycleConflict(db, projectId, experimentId, 'stop', '"running" or "paused"');
 
   return NextResponse.json({ experiment: updated });
 }

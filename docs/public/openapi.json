@@ -7026,7 +7026,7 @@
           "Experiments"
         ],
         "summary": "Start an experiment",
-        "description": "Starts a draft or resumes a paused experiment. It needs at least one goal.\n\nRequires: The **member** role or higher in the company.",
+        "description": "Starts a draft or resumes a paused experiment, keeping the start time of a resumed one. It needs at least one goal.\n\nRequires: The **member** role or higher in the company.",
         "security": [
           {
             "serviceAccountKey": []
@@ -7231,6 +7231,431 @@
           },
           "400": {
             "description": "The experiment is not a draft or paused, or it has no goal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in plain words."
+                    },
+                    "details": {
+                      "description": "For `Validation failed`: one entry per invalid field.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number"
+                              ]
+                            }
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "error": "Not found"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No `X-API-Key` header, or the key is unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in plain words."
+                    },
+                    "details": {
+                      "description": "For `Validation failed`: one entry per invalid field.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number"
+                              ]
+                            }
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "error": "Not found"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is a project key (`ap_live_`, `ap_test_`), which can only send events; the company has no access to Analytics; or the key's role in the company is below the one this operation needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in plain words."
+                    },
+                    "details": {
+                      "description": "For `Validation failed`: one entry per invalid field.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number"
+                              ]
+                            }
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "error": "Not found"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No project with this id in the key's company, or no experiment with this id in the project. A project of another company answers 404 as well.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "description": "What went wrong, in plain words."
+                    },
+                    "details": {
+                      "description": "For `Validation failed`: one entry per invalid field.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number"
+                              ]
+                            }
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "path",
+                          "message"
+                        ],
+                        "additionalProperties": {}
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "example": {
+                    "error": "Not found"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/experiments/{experimentId}/pause": {
+      "post": {
+        "operationId": "pauseExperiment",
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Pause an experiment",
+        "description": "Pauses a running experiment: the tracker config stops listing it, so no new visitor gets a variant. Resume it with the start operation; its start time is kept.\n\nRequires: The **member** role or higher in the company.",
+        "security": [
+          {
+            "serviceAccountKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "experimentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The paused experiment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "experiment": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "project_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "hypothesis": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "running",
+                            "paused",
+                            "completed"
+                          ]
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "weight": {
+                                "type": "number"
+                              },
+                              "description": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "weight"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "targeting": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {}
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "min_sessions_per_variant": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "winner_variant": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "ISO 8601 timestamp, UTC."
+                        },
+                        "started_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "ISO 8601 timestamp, UTC."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "ended_at": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "ISO 8601 timestamp, UTC."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "project_id",
+                        "key",
+                        "name",
+                        "description",
+                        "hypothesis",
+                        "status",
+                        "variants",
+                        "targeting",
+                        "min_sessions_per_variant",
+                        "winner_variant",
+                        "created_at",
+                        "started_at",
+                        "ended_at"
+                      ],
+                      "additionalProperties": false,
+                      "example": {
+                        "id": "b2d4f6a8-1c3e-4a5b-8d7f-9e0a1b2c3d4e",
+                        "project_id": "3f6c1a52-8d4e-4b7a-9c21-5e8f0a7d6b13",
+                        "key": "checkout-button",
+                        "name": "Checkout button colour",
+                        "description": "",
+                        "hypothesis": "A green button raises checkouts.",
+                        "status": "draft",
+                        "variants": [
+                          {
+                            "key": "control",
+                            "weight": 50,
+                            "description": ""
+                          },
+                          {
+                            "key": "green",
+                            "weight": 50,
+                            "description": ""
+                          }
+                        ],
+                        "targeting": {},
+                        "min_sessions_per_variant": 100,
+                        "winner_variant": null,
+                        "created_at": "2026-12-15T09:00:00.000Z",
+                        "started_at": null,
+                        "ended_at": null
+                      }
+                    }
+                  },
+                  "required": [
+                    "experiment"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The experiment is not running.",
             "content": {
               "application/json": {
                 "schema": {

@@ -51,7 +51,25 @@ const DEFAULTS: Record<string, () => Row> = {
 };
 
 const JSON_VALUE = Symbol('json');
-const splitTop = (text: string) => text.split(/,(?![^(]*\))/).map((s) => s.trim());
+/** Splits on the commas outside parentheses and quoted strings, at any nesting depth. */
+const splitTop = (text: string) => {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "'") quoted = !quoted;
+    else if (quoted) continue;
+    else if (text[i] === '(') depth++;
+    else if (text[i] === ')') depth--;
+    else if (text[i] === ',' && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map((s) => s.trim());
+};
 
 export function createFakePostgres() {
   const tables: Record<string, Row[]> = Object.fromEntries(Object.keys(DEFAULTS).map((t) => [t, []]));
@@ -70,6 +88,8 @@ export function createFakePostgres() {
       if (/^'.*'$/.test(t)) return t.slice(1, -1);
       const coalesce = /^COALESCE\((.+), (\w+)\)$/.exec(t);
       if (coalesce) return value(coalesce[1]!) ?? row?.[coalesce[2]!];
+      const keep = /^COALESCE\((\w+), (.+)\)$/.exec(t);
+      if (keep) return row?.[keep[1]!] ?? value(keep[2]!, row, excluded);
       if (t.startsWith('EXCLUDED.')) return excluded?.[t.slice(9)];
       throw new Error(`fake postgres: unsupported value ${t} in: ${sql}`);
     };
@@ -78,6 +98,8 @@ export function createFakePostgres() {
       where.split(' AND ').every((cond) => {
         const isNull = /^(\w+) IS (NOT )?NULL$/.exec(cond);
         if (isNull) return (row[isNull[1]!] == null) !== Boolean(isNull[2]);
+        const inList = /^(\w+) IN \((.+)\)$/.exec(cond);
+        if (inList) return splitTop(inList[2]!).some((v) => row[inList[1]!] === value(v));
         const eq = /^(\w+) = (.+)$/.exec(cond);
         if (!eq) throw new Error(`fake postgres: unsupported condition ${cond}`);
         const expected = value(eq[2]!);

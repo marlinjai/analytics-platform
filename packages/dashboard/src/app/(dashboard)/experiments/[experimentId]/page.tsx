@@ -843,6 +843,7 @@ export default function ExperimentDetailPage() {
   const [loadingResults, setLoadingResults] = useState(false);
   const [showDeclareWinner, setShowDeclareWinner] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const projectId = useCurrentProjectId();
 
@@ -900,95 +901,40 @@ export default function ExperimentDetailPage() {
       .finally(() => setLoadingResults(false));
   }, [experiment, projectId, experimentId]);
 
-  // Actions
-  async function handleStart() {
-    if (!projectId) return;
+  // Actions. Each posts to the experiment's action route, takes the
+  // experiment the server answers, and shows the server's error on failure.
+  async function runAction(action: 'start' | 'pause' | 'stop', body?: unknown): Promise<boolean> {
+    if (!projectId) return false;
     setActionLoading(true);
+    setActionError(null);
     try {
-      const res = await fetch(
-        `/api/projects/${projectId}/experiments/${experimentId}/start`,
-        { method: 'POST' },
-      );
-      if (res.ok) {
-        const data = await res.json();
-        setExperiment(data.experiment ?? { ...experiment!, status: 'running', started_at: new Date().toISOString() });
+      const res = await fetch(`/api/projects/${projectId}/experiments/${experimentId}/${action}`, {
+        method: 'POST',
+        ...(body === undefined
+          ? {}
+          : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      });
+      const data = (await res.json().catch(() => null)) as { experiment?: Experiment; error?: string } | null;
+      if (!res.ok || !data?.experiment) {
+        setActionError(data?.error ?? `The ${action} request failed (HTTP ${res.status}).`);
+        return false;
       }
+      setExperiment(data.experiment);
+      return true;
     } catch {
-      // ignore
+      setActionError(`The ${action} request did not reach the server. Check your connection and try again.`);
+      return false;
     } finally {
       setActionLoading(false);
     }
   }
 
-  async function handlePause() {
-    if (!projectId) return;
-    setActionLoading(true);
-    try {
-      const res = await fetch(
-        `/api/projects/${projectId}/experiments/${experimentId}`,
-        {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'paused' }),
-        },
-      );
-      if (res.ok) {
-        setExperiment((prev) => prev ? { ...prev, status: 'paused' } : prev);
-      }
-    } catch {
-      // ignore
-    } finally {
-      setActionLoading(false);
-    }
-  }
-
-  async function handleResume() {
-    if (!projectId) return;
-    setActionLoading(true);
-    try {
-      const res = await fetch(
-        `/api/projects/${projectId}/experiments/${experimentId}/start`,
-        { method: 'POST' },
-      );
-      if (res.ok) {
-        setExperiment((prev) => prev ? { ...prev, status: 'running' } : prev);
-      }
-    } catch {
-      // ignore
-    } finally {
-      setActionLoading(false);
-    }
-  }
+  const handleStart = () => runAction('start');
+  const handlePause = () => runAction('pause');
+  const handleResume = () => runAction('start');
 
   async function handleDeclareWinner(variantKey: string) {
-    if (!projectId) return;
-    setActionLoading(true);
-    try {
-      const res = await fetch(
-        `/api/projects/${projectId}/experiments/${experimentId}/stop`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ winnerVariant: variantKey }),
-        },
-      );
-      if (res.ok) {
-        const data = await res.json();
-        setExperiment(
-          data.experiment ?? {
-            ...experiment!,
-            status: 'completed' as const,
-            ended_at: new Date().toISOString(),
-            winner_variant: variantKey,
-          },
-        );
-        setShowDeclareWinner(false);
-      }
-    } catch {
-      // ignore
-    } finally {
-      setActionLoading(false);
-    }
+    if (await runAction('stop', { winnerVariant: variantKey })) setShowDeclareWinner(false);
   }
 
   async function handleDelete() {
@@ -999,11 +945,14 @@ export default function ExperimentDetailPage() {
         `/api/projects/${projectId}/experiments/${experimentId}`,
         { method: 'DELETE' },
       );
-      if (res.ok || res.status === 204) {
+      if (res.ok) {
         router.push('/experiments');
+        return;
       }
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      setActionError(data?.error ?? `The delete request failed (HTTP ${res.status}).`);
     } catch {
-      // ignore
+      setActionError('The delete request did not reach the server. Check your connection and try again.');
     }
   }
 
@@ -1121,7 +1070,13 @@ export default function ExperimentDetailPage() {
         </div>
       </div>
 
-      {/* Results — only shown for running, paused, or completed experiments */}
+      {actionError && (
+        <p role="alert" className="rounded-lg border border-red-700/50 bg-red-950/40 px-4 py-2 text-sm text-red-300">
+          {actionError}
+        </p>
+      )}
+
+      {/* Results: only shown for running, paused, or completed experiments */}
       {experiment.status !== 'draft' && (
         <>
           {loadingResults ? (
