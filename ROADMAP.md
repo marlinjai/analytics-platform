@@ -1,4 +1,4 @@
-<!-- aos:generated sha256=856c631a44b1e70a5f8cbc0888c0ac9161cb9219ba7e14426623481af5d861ea: this file is written by the Agentic OS (os.lumitra.co), do not edit it by hand. Use `aos roadmap` or os.lumitra.co. -->
+<!-- aos:generated sha256=ab1aea1b8f6964633224c11efc6e0c17af59341be86305dd81e9ad47460f2256: this file is written by the Agentic OS (os.lumitra.co), do not edit it by hand. Use `aos roadmap` or os.lumitra.co. -->
 # Roadmap
 
 ## Phase 0: Scaffold (complete)
@@ -187,5 +187,5 @@ full source notes.
       Multi-step, touches auth wiring, and updates an external registry doc
       in the auth-brain repo (`docs/internal/consuming-apps.md`); too large
       and cross-cutting for a mechanical pass. <!-- aos:LUM-815 -->
-- [ ] Restrict project keys (ap_live_, public in every page) to event ingestion and public config; today they have admin rights over their project's management API including replays, keys and allowed origins (auth-api.ts projectKeyForbidden). Awaiting Marlin's choice, coordinator inbox 20261215-214058 (recommended: management through service-account keys, update CLI skill template) (2026-12-15) <!-- aos:LUM-1672 -->
+- [x] Restrict project keys (ap_live_, public in every page) to event ingestion and public config; today they have admin rights over their project's management API including replays, keys and allowed origins (auth-api.ts projectKeyForbidden). Awaiting Marlin's choice, coordinator inbox 20261215-214058 (recommended: management through service-account keys, update CLI skill template) (2026-12-16) <!-- aos:LUM-1672 -->
 - [ ] Settings toggles for replay, heatmaps and scroll are stored and served by /api/projects/{id}/config but the tracker ignores them (only recordCanvas is read): make them server-side kill switches (enableReplay and enableTracking no-op when off) or remove them from Settings (2026-12-15) <!-- aos:LUM-1673 -->
