@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest } from '@/lib/auth-api';
 import { getDb } from '@/lib/db';
 import { randomBytes } from 'crypto';
+import { isUuid, notFound, readJsonBody } from '@/lib/route-input';
+import { createTestLinkSchema } from '@/lib/api-schemas';
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -32,15 +34,17 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
 
-  const body = await request.json();
-  const { label, variant, language, targetUrl, autoConsent } = body;
-
-  if (!label || !variant || !targetUrl) {
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  // Validated: a missing body or a non-string variant used to throw (a 500).
+  const parsed = createTestLinkSchema.safeParse(json.body);
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: 'label, variant, and targetUrl are required' },
+      { error: 'Validation failed', details: parsed.error.issues },
       { status: 400 },
     );
   }
+  const { label, variant, language, targetUrl, autoConsent } = parsed.data;
 
   // Generate a short, readable code
   const code = `${variant.slice(0, 4)}-${(language || 'de').slice(0, 2)}-${randomBytes(3).toString('hex')}`;
@@ -69,9 +73,14 @@ export async function DELETE(request: NextRequest, { params }: Params) {
   if (!linkId) {
     return NextResponse.json({ error: 'id query param required' }, { status: 400 });
   }
+  if (!isUuid(linkId)) return notFound();
 
   const db = getDb();
-  await db`DELETE FROM test_links WHERE id = ${linkId} AND project_id = ${projectId}`;
+  const [deleted] = await db`
+    DELETE FROM test_links WHERE id = ${linkId} AND project_id = ${projectId}
+    RETURNING id
+  `;
+  if (!deleted) return notFound();
 
   return NextResponse.json({ ok: true });
 }

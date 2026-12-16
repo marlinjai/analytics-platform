@@ -215,6 +215,8 @@ describe('DELETE /api/projects/[projectId]/funnels/[funnelId], agent-first', () 
 
   it('is reachable with a valid account key whose owner has member (write) access', async () => {
     vi.mocked(validateApiKey).mockResolvedValue(saKey('admin'));
+    // DELETE ... RETURNING id: the funnel existed and is gone.
+    dbMock.mockResolvedValue([{ id: FUNNEL_ID }]);
 
     const res = await funnelDELETE(makeRequest(url, 'DELETE', undefined, ACCOUNT_KEY), params);
 

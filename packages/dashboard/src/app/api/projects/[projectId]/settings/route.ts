@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -22,7 +23,9 @@ export async function PUT(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
 
-  const body = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
 
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return NextResponse.json({ error: 'Body must be a JSON object' }, { status: 400 });

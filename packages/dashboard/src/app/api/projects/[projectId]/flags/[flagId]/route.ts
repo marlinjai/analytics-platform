@@ -1,28 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type postgres from 'postgres';
-import { MAX_FLAG_VARIANTS } from '@analytics-platform/shared';
-import { z } from 'zod';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { updateFlagSchema } from '@/lib/api-schemas';
+import { isUuid, notFound, readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; flagId: string }> };
-
-const updateFlagSchema = z.object({
-  name: z.string().min(1).max(128).optional(),
-  enabled: z.boolean().optional(),
-  rollout_percentage: z.number().int().min(0).max(100).optional(),
-  variants: z
-    .array(
-      z.object({
-        key: z.string().min(1),
-        weight: z.number().min(0).max(100),
-      }),
-    )
-    .max(MAX_FLAG_VARIANTS)
-    .nullable()
-    .optional(),
-  targeting: z.record(z.string(), z.unknown()).optional(),
-});
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get('origin')) });
@@ -34,6 +17,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(flagId)) return notFound();
 
   const db = getDb();
   const [flag] = await db`
@@ -54,8 +38,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(flagId)) return notFound();
 
-  const body = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
   const parsed = updateFlagSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -98,9 +85,14 @@ export async function DELETE(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(flagId)) return notFound();
 
   const db = getDb();
-  await db`DELETE FROM feature_flags WHERE id = ${flagId} AND project_id = ${projectId}`;
+  const [deleted] = await db`
+    DELETE FROM feature_flags WHERE id = ${flagId} AND project_id = ${projectId}
+    RETURNING id
+  `;
+  if (!deleted) return notFound();
 
   return NextResponse.json({ ok: true });
 }

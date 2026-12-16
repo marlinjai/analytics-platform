@@ -3,6 +3,7 @@ import { createApiKeySchema } from '@analytics-platform/shared';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
 import { getDb } from '@/lib/db';
 import { generateApiKey } from '@/lib/crypto';
+import { readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -31,8 +32,10 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
 
-  const body = await request.json();
-  const parsed = createApiKeySchema.safeParse({ ...body, projectId });
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
+  const parsed = createApiKeySchema.safeParse({ ...(body as object), projectId });
   if (!parsed.success) {
     return NextResponse.json({ error: 'Validation failed', details: parsed.error.issues }, { status: 400 });
   }

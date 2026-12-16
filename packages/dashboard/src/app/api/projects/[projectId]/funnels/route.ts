@@ -1,23 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { createFunnelSchema } from '@/lib/api-schemas';
+import { readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string }> };
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get('origin')) });
 }
-
-const funnelStepSchema = z.union([
-  z.object({ type: z.literal('pageview'), url: z.string().min(1) }),
-  z.object({ type: z.literal('custom'), eventName: z.string().min(1) }),
-]);
-
-const createFunnelSchema = z.object({
-  name: z.string().min(1).max(128),
-  steps: z.array(funnelStepSchema).min(2).max(10),
-});
 
 export async function GET(request: NextRequest, { params }: Params) {
   const { projectId } = await params;
@@ -44,7 +35,9 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
 
-  const body = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
   const parsed = createFunnelSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: 'Validation failed', details: parsed.error.issues }, { status: 400 });

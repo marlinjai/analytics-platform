@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { getClickHouse } from '@/lib/clickhouse';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { isUuid, notFound } from '@/lib/route-input';
 import { analyzeExperiment, type VariantData } from '@/lib/experiment-stats';
 import { sessionizedEvents } from '@/lib/queries/sessionize';
 
@@ -23,6 +24,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(experimentId)) return notFound();
 
   const db = getDb();
 

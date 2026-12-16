@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { stopExperimentSchema } from '@/lib/api-schemas';
+import { isUuid, notFound } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; experimentId: string }> };
-
-const stopSchema = z.object({
-  winnerVariant: z.string().min(1).optional(),
-});
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get('origin')) });
@@ -18,6 +15,29 @@ export async function POST(request: NextRequest, { params }: Params) {
   const authResult = await authenticateRequest(request, projectId, ['member']);
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
+  }
+  if (!isUuid(experimentId)) return notFound();
+
+  // The body is optional. When one is sent it must be valid: a winnerVariant
+  // that fails validation used to be dropped silently, completing the
+  // experiment without the winner the caller named.
+  const text = await request.text();
+  let winnerVariant: string | null = null;
+  if (text.trim() !== '') {
+    let body: unknown;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    }
+    const parsed = stopExperimentSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Validation failed', details: parsed.error.issues },
+        { status: 400 },
+      );
+    }
+    winnerVariant = parsed.data.winnerVariant ?? null;
   }
 
   const db = getDb();
@@ -38,16 +58,12 @@ export async function POST(request: NextRequest, { params }: Params) {
     );
   }
 
-  // Parse optional body for winner variant
-  let winnerVariant: string | null = null;
-  try {
-    const body = await request.json();
-    const parsed = stopSchema.safeParse(body);
-    if (parsed.success && parsed.data.winnerVariant) {
-      winnerVariant = parsed.data.winnerVariant;
-    }
-  } catch {
-    // No body or invalid JSON is fine — winnerVariant stays null
+  const variantKeys = (experiment.variants as Array<{ key: string }>).map((v) => v.key);
+  if (winnerVariant !== null && !variantKeys.includes(winnerVariant)) {
+    return NextResponse.json(
+      { error: `winnerVariant must be one of the experiment's variants: ${variantKeys.join(', ')}` },
+      { status: 400 },
+    );
   }
 
   const [updated] = await db`
