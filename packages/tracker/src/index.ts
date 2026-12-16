@@ -1,3 +1,9 @@
+/**
+ * Browser tracker: init, consent stages (enableTracking, enableReplay), the tracker instance and its experiment and flag helpers.
+ *
+ * @packageDocumentation
+ * @module analytics-tracker
+ */
 import type { TrackerEvent } from './constants';
 import { AnalyticsTracker } from './tracker.js';
 
@@ -25,7 +31,7 @@ export interface TrackerConfig {
   scrollDepth?: boolean;
   /** Batch flush interval in ms. Default: 5000. */
   flushInterval?: number;
-  /** Debug mode — logs events to console. Default: false. */
+  /** Debug mode: logs events to the console. Default: false. */
   debug?: boolean;
   /** Privacy options for session replay. */
   replayPrivacy?: ReplayPrivacy;
@@ -39,7 +45,7 @@ let instance: AnalyticsTracker | null = null;
  * Tracks: pageviews, sessions, visitors (aggregate). No consent required.
  * Loads: feature flags + A/B experiment assignments (technically necessary).
  *
- * Does NOT track clicks, scroll, or replay — call enableTracking() after consent.
+ * Does NOT track clicks, scroll, or replay; call enableTracking() after consent.
  */
 export function init(config: TrackerConfig): AnalyticsTracker {
   if (instance) {
@@ -53,7 +59,7 @@ export function init(config: TrackerConfig): AnalyticsTracker {
 
 /**
  * Enable behavioral tracking (clicks, scroll, heatmaps) after user consent.
- * Safe to call multiple times — only attaches listeners once.
+ * Safe to call multiple times: it only attaches listeners once.
  */
 export function enableTracking(): void {
   instance?.enableTracking();

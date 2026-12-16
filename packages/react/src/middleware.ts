@@ -1,3 +1,9 @@
+/**
+ * Next.js middleware that assigns variants on the server and stores them in signed cookies.
+ *
+ * @packageDocumentation
+ * @module analytics-react/middleware
+ */
 import { NextResponse, type NextRequest } from 'next/server';
 import {
   assignAll,
@@ -40,7 +46,7 @@ import {
  *      (client-readable, not HttpOnly) so the client can honor the decision
  *      without the secret.
  *
- * ## QA / admin forced-variant override (WS-F / D4)
+ * ## QA / admin forced-variant override
  *
  * A QA/admin can preview a specific arm of a live experiment by visiting any
  * page with `?lumitra_variant=experimentKey:variantKey` (comma-separated or

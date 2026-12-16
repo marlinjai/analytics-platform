@@ -13,6 +13,8 @@ projects: [analytics-platform]
 
 All packages are published on npm under `@marlinjai`. They talk to https://analytics.lumitra.co.
 
+Every export, with its parameters and types, is listed in the [SDK reference](/analytics/sdk/reference), generated from the source of the published packages.
+
 | Package | Where it runs | Use it for |
 | --- | --- | --- |
 | `@marlinjai/analytics-tracker` | Browser | Pageviews, clicks, scroll, replay, variants and flags |

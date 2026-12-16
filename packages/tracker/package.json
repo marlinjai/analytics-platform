@@ -4,7 +4,7 @@
     "access": "public"
   },
   "version": "1.4.1",
-  "description": "Lightweight browser analytics tracker — pageviews, clicks, heatmaps, session replay",
+  "description": "Lightweight browser analytics tracker for Lumitra Analytics: pageviews, clicks, heatmaps, session replay",
   "type": "module",
   "exports": {
     ".": {

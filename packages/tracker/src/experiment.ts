@@ -79,7 +79,7 @@ export class ExperimentManager {
   /** Server-decided flag evaluations from the pub cookie (authoritative when present). */
   private serverFlags: Map<string, boolean> = new Map();
   /**
-   * QA/admin forced-variant override (WS-F / D4): experiment key -> forced
+   * QA/admin forced-variant override: experiment key -> forced
    * variant key. When a key is present here it is DISPLAY-authoritative
    * (getVariant returns it, over the server decision and the client murmur) AND
    * it is EXCLUDED from getActiveExperiments() so emitted events carry NO
@@ -96,7 +96,7 @@ export class ExperimentManager {
 
   /**
    * Seed server-decided assignments (and flag evaluations) from the unsigned
-   * `lumitra_variants_pub` mirror cookie the WS-A middleware sets. These are
+   * `lumitra_variants_pub` mirror cookie the React middleware sets. These are
    * AUTHORITATIVE: getVariant returns them immediately, and a later
    * setDefinitions() from remote config will NOT re-derive them with the
    * client's own murmur hash. Experiment definitions are still loaded so
@@ -126,7 +126,7 @@ export class ExperimentManager {
   }
 
   /**
-   * Apply (or clear) the QA/admin forced-variant override (WS-F / D4).
+   * Apply (or clear) the QA/admin forced-variant override.
    *
    * For every forced (experimentKey -> variantKey) pair, the variant is shown
    * immediately by getVariant() and the key is recorded as suppressed for
@@ -215,7 +215,7 @@ export class ExperimentManager {
    * Return active experiment assignments for EVENT ATTRIBUTION as
    * { experimentId: variantKey }.
    *
-   * RESULTS-POLLUTION GATE (WS-F / D4): a force-overridden experiment is OMITTED
+   * RESULTS-POLLUTION GATE: a force-overridden experiment is OMITTED
    * here even though getVariant() still shows its forced arm. track() tags events
    * from this map, so a forced experiment contributes no experimentId/variant to
    * emitted events and therefore never enters heatmap_selectors_by_variant_mv /

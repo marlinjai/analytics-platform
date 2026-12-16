@@ -112,7 +112,7 @@ export function readServerVariants(): ServerVariantDecision | null {
 }
 
 /**
- * Read the QA/admin forced-variant override (WS-F / D4) the client must honor.
+ * Read the QA/admin forced-variant override the client must honor.
  *
  * Source precedence (mirrors the middleware's): the `?lumitra_variant=` query
  * wins over the persisted `lumitra_variant_override` cookie, so a purely-client

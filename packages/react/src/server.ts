@@ -1,3 +1,9 @@
+/**
+ * Server helpers for React Server Components: read the variant and flag decisions the middleware made.
+ *
+ * @packageDocumentation
+ * @module analytics-react/server
+ */
 import 'server-only';
 import React from 'react';
 import { cookies } from 'next/headers';
@@ -24,7 +30,7 @@ import {
  * cached. The `server-only` import makes importing this from a client bundle a
  * build error, so the secret can never leak into client JS.
  *
- * ## QA / admin forced-variant override (WS-F / D4)
+ * ## QA / admin forced-variant override
  *
  * `getVariant` is override-aware: it reads the un-signed
  * `lumitra_variant_override` cookie (set by the middleware from

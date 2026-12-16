@@ -51,7 +51,7 @@ export class AnalyticsTracker {
       );
     }
 
-    // WS-F / D4: honor a QA/admin forced-variant override from the
+    // Honor a QA/admin forced-variant override from the
     // `?lumitra_variant=` query or the persisted `lumitra_variant_override`
     // cookie. getVariant() then returns the forced arm, and, critically,
     // track() SUPPRESSES experiment attribution for every overridden experiment
@@ -110,7 +110,7 @@ export class AnalyticsTracker {
   /**
    * Enable behavioral tracking (clicks, scroll, heatmaps) after user consent.
    * Call this from your cookie consent callback.
-   * Safe to call multiple times — only attaches listeners once.
+   * Safe to call multiple times: it only attaches listeners once.
    */
   enableTracking(): void {
     if (this.trackingEnabled) return;
