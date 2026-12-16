@@ -4,6 +4,7 @@ import { getDb } from './db';
 import { authBrainClient } from './auth-brain';
 import { hasCompanyAccess, type CompanyRequirement } from './project-access';
 import { resolveActiveCompanyId } from './scope';
+import { isUuid } from './route-input';
 
 /**
  * Per-project authorization for analytics.
@@ -41,6 +42,9 @@ function mapMembershipRole(role: string): CompanyRequirement {
 /** Resolve a project's owning company id. Returns null if the project has no
  * company (unreachable project) or does not exist — both DENY downstream. */
 export async function lookupCompanyId(projectId: string): Promise<string | null> {
+  // A malformed id cannot name a project; Postgres would reject it with an
+  // error (a 500) instead of answering "no such project".
+  if (!isUuid(projectId)) return null;
   const db = getDb();
   const [project] = await db<{ company_id: string }[]>`
     SELECT company_id FROM projects WHERE id = ${projectId} AND company_id IS NOT NULL

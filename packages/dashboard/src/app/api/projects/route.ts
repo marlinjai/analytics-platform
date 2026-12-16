@@ -4,6 +4,7 @@ import { authenticateAccountRequest, corsHeaders } from '@/lib/auth-api';
 import { hasCompanyAccess } from '@/lib/project-access';
 import { resolveActiveCompanyId } from '@/lib/scope';
 import { getDb } from '@/lib/db';
+import { readJsonBody } from '@/lib/route-input';
 
 type ProjectRow = { id: string; company_id: string | null; [k: string]: unknown };
 
@@ -67,7 +68,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
 
-  const body = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
   const parsed = createProjectSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: 'Validation failed', details: parsed.error.issues }, { status: 400 });

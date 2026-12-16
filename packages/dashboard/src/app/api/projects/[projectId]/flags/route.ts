@@ -1,34 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type postgres from 'postgres';
-import { MAX_FLAG_VARIANTS } from '@analytics-platform/shared';
-import { z } from 'zod';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { createFlagSchema } from '@/lib/api-schemas';
+import { readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string }> };
-
-const createFlagSchema = z.object({
-  key: z
-    .string()
-    .min(1)
-    .max(128)
-    .regex(/^[a-z0-9_-]+$/, 'Key must be lowercase alphanumeric with hyphens or underscores'),
-  name: z.string().min(1).max(128),
-  enabled: z.boolean().optional().default(false),
-  rollout_percentage: z.number().int().min(0).max(100).optional().default(100),
-  variants: z
-    .array(
-      z.object({
-        key: z.string().min(1),
-        weight: z.number().min(0).max(100),
-      }),
-    )
-    .max(MAX_FLAG_VARIANTS)
-    .nullable()
-    .optional()
-    .default(null),
-  targeting: z.record(z.string(), z.unknown()).optional().default({}),
-});
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get('origin')) });
@@ -60,7 +37,9 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
 
-  const body = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
   const parsed = createFlagSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

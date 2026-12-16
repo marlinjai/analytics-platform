@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { funnelRangeQuerySchema } from '@/lib/api-schemas';
+import { isUuid, notFound } from '@/lib/route-input';
 import { computeFunnelResults, type FunnelStep } from '@/lib/queries/funnels';
 
 type Params = { params: Promise<{ projectId: string; funnelId: string }> };
@@ -15,6 +17,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(funnelId)) return notFound();
 
   const db = getDb();
   const [funnel] = await db`
@@ -26,10 +29,22 @@ export async function GET(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
-  // Parse date range from query params (optional — defaults to last 30 days)
+  // Date range from the query (optional, defaults to the last 30 days). A value
+  // that is not an ISO 8601 UTC timestamp is refused here: ClickHouse would
+  // reject it and the caller would get a 500.
   const sp = request.nextUrl.searchParams;
-  const from = sp.get('from') ?? new Date(Date.now() - 30 * 86400000).toISOString();
-  const to   = sp.get('to')   ?? new Date().toISOString();
+  const range = funnelRangeQuerySchema.safeParse({
+    from: sp.get('from') ?? undefined,
+    to: sp.get('to') ?? undefined,
+  });
+  if (!range.success) {
+    return NextResponse.json(
+      { error: 'Validation failed', details: range.error.issues },
+      { status: 400 },
+    );
+  }
+  const from = range.data.from ?? new Date(Date.now() - 30 * 86400000).toISOString();
+  const to = range.data.to ?? new Date().toISOString();
 
   const steps = funnel.steps as FunnelStep[];
   const results = await computeFunnelResults(projectId, steps, { from, to });
@@ -43,9 +58,14 @@ export async function DELETE(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(funnelId)) return notFound();
 
   const db = getDb();
-  await db`DELETE FROM funnels WHERE id = ${funnelId} AND project_id = ${projectId}`;
+  const [deleted] = await db`
+    DELETE FROM funnels WHERE id = ${funnelId} AND project_id = ${projectId}
+    RETURNING id
+  `;
+  if (!deleted) return notFound();
 
   return NextResponse.json({ ok: true });
 }

@@ -9,6 +9,7 @@
     "dev:local": "pnpm --filter @analytics-platform/dashboard dev",
     "dev:demo": "pnpm --filter @analytics-platform/dashboard dev & pnpm --filter @analytics-platform/demo dev & wait",
     "lint": "pnpm -r lint",
+    "openapi:generate": "UPDATE_OPENAPI=1 vitest run packages/dashboard/src/__tests__/openapi-routes.test.ts",
     "test": "vitest",
     "typecheck": "pnpm -r typecheck",
     "docs:sdk": "typedoc"

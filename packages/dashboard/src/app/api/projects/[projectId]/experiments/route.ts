@@ -1,30 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type postgres from 'postgres';
-import { z } from 'zod';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { createExperimentSchema, EXPERIMENT_STATUSES } from '@/lib/api-schemas';
+import { readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string }> };
-
-const variantSchema = z.object({
-  key: z.string().min(1),
-  weight: z.number().min(0).max(100),
-  description: z.string().optional().default(''),
-});
-
-const createExperimentSchema = z.object({
-  key: z
-    .string()
-    .min(1)
-    .max(128)
-    .regex(/^[a-z0-9_-]+$/, 'Key must be lowercase alphanumeric with hyphens or underscores'),
-  name: z.string().min(1).max(128),
-  description: z.string().optional().default(''),
-  hypothesis: z.string().optional().default(''),
-  variants: z.array(variantSchema).min(2).max(5),
-  targeting: z.record(z.string(), z.unknown()).optional().default({}),
-  minSessionsPerVariant: z.number().int().min(1).max(100000).optional().default(100),
-});
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get('origin')) });
@@ -40,11 +21,18 @@ export async function GET(request: NextRequest, { params }: Params) {
   const db = getDb();
 
   // Optional status filter via query param
+  // An unknown status is refused rather than ignored: ignoring it would answer
+  // every experiment, which reads as a filter that matched.
   const statusFilter = request.nextUrl.searchParams.get('status');
-  const validStatuses = ['draft', 'running', 'paused', 'completed'];
+  if (statusFilter !== null && !(EXPERIMENT_STATUSES as readonly string[]).includes(statusFilter)) {
+    return NextResponse.json(
+      { error: `status must be one of ${EXPERIMENT_STATUSES.join(', ')}` },
+      { status: 400 },
+    );
+  }
 
   let experiments;
-  if (statusFilter && validStatuses.includes(statusFilter)) {
+  if (statusFilter) {
     experiments = await db`
       SELECT id, project_id, key, name, description, hypothesis, status,
              variants, targeting, created_at, started_at, ended_at, winner_variant, min_sessions_per_variant
@@ -72,7 +60,9 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
 
-  const body = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
   const parsed = createExperimentSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

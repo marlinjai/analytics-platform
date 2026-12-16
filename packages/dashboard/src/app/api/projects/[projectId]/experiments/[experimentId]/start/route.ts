@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { isUuid, notFound } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; experimentId: string }> };
 
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(experimentId)) return notFound();
 
   const db = getDb();
 

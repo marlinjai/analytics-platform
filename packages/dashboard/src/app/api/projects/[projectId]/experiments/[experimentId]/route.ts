@@ -1,29 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type postgres from 'postgres';
-import { z } from 'zod';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { updateExperimentSchema } from '@/lib/api-schemas';
+import { isUuid, notFound } from '@/lib/route-input';
+import { readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; experimentId: string }> };
-
-const updateExperimentSchema = z.object({
-  name: z.string().min(1).max(128).optional(),
-  description: z.string().optional(),
-  hypothesis: z.string().optional(),
-  variants: z
-    .array(
-      z.object({
-        key: z.string().min(1),
-        weight: z.number().min(0).max(100),
-        description: z.string().optional().default(''),
-      }),
-    )
-    .min(2)
-    .max(5)
-    .optional(),
-  targeting: z.record(z.string(), z.unknown()).optional(),
-  minSessionsPerVariant: z.number().int().min(1).max(100000).optional(),
-});
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get('origin')) });
@@ -35,6 +18,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(experimentId)) return notFound();
 
   const db = getDb();
   const [experiment] = await db`
@@ -62,8 +46,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(experimentId)) return notFound();
 
-  const body = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
   const parsed = updateExperimentSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -114,9 +101,14 @@ export async function DELETE(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(experimentId)) return notFound();
 
   const db = getDb();
-  await db`DELETE FROM experiments WHERE id = ${experimentId} AND project_id = ${projectId}`;
+  const [deleted] = await db`
+    DELETE FROM experiments WHERE id = ${experimentId} AND project_id = ${projectId}
+    RETURNING id
+  `;
+  if (!deleted) return notFound();
 
   return NextResponse.json({ ok: true });
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
 import { getDb } from '@/lib/db';
+import { isUuid, notFound } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; keyId: string }> };
 
@@ -10,6 +11,8 @@ export async function DELETE(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+
+  if (!isUuid(keyId)) return notFound();
 
   const db = getDb();
   const [key] = await db`

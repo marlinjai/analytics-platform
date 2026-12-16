@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { updateProjectSchema } from '@analytics-platform/shared';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
 import { getDb } from '@/lib/db';
+import { readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -36,7 +37,9 @@ async function updateProject(request: NextRequest, params: Promise<{ projectId: 
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
 
-  const rawBody = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const rawBody = json.body;
   const parsed = updateProjectSchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(

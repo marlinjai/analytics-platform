@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
+import { isUuid } from '@/lib/route-input';
 
 // Default SDK feature-toggle settings. `recordCanvas` is tri-state
 // ('auto' | 'on' | 'off'): 'auto' records <canvas>/WebGL only when the page
@@ -36,8 +37,9 @@ export async function OPTIONS(request: NextRequest) {
 export async function GET(_request: NextRequest, { params }: Params) {
   const { projectId } = await params;
 
-  if (!projectId) {
-    return NextResponse.json({ error: 'Missing projectId' }, { status: 400 });
+  // A malformed id cannot name a project (Postgres would answer it with an error).
+  if (!isUuid(projectId)) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
   const db = getDb();

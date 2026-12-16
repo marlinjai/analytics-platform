@@ -1,16 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { getDb } from '@/lib/db';
 import { authenticateRequest, corsHeaders } from '@/lib/auth-api';
+import { createGoalSchema } from '@/lib/api-schemas';
+import { isUuid, notFound } from '@/lib/route-input';
+import { readJsonBody } from '@/lib/route-input';
 
 type Params = { params: Promise<{ projectId: string; experimentId: string }> };
-
-const createGoalSchema = z.object({
-  name: z.string().min(1).max(128),
-  goal_type: z.enum(['pageview', 'custom_event', 'click']),
-  target: z.string().min(1), // URL pattern, event name, or CSS selector
-  is_primary: z.boolean().optional().default(false),
-});
 
 export async function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get('origin')) });
@@ -22,6 +17,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(experimentId)) return notFound();
 
   const db = getDb();
 
@@ -49,8 +45,11 @@ export async function POST(request: NextRequest, { params }: Params) {
   if (!authResult.authenticated) {
     return NextResponse.json({ error: authResult.error }, { status: authResult.status });
   }
+  if (!isUuid(experimentId)) return notFound();
 
-  const body = await request.json();
+  const json = await readJsonBody(request);
+  if (!json.ok) return json.response;
+  const body = json.body;
   const parsed = createGoalSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
