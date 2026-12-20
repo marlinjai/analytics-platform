@@ -28,7 +28,7 @@ features:
 access: |-
   Open [analytics.lumitra.co](https://analytics.lumitra.co) and sign in with your Lumitra account. If the page says "Analytics access needed", an owner or admin of your company must enable the Analytics app for the company. Then reload.
 
-  Create a project (a name and your site's domain) and create a project key in Settings. The next step is the quickstart, which takes about ten minutes.
+  Create a project (a name and your site's domain) and create a project key in Settings. The next step is the [quickstart](./quickstart.md).
 quickstart: ./quickstart.md
 reference: module:analytics/api
 anchors:
