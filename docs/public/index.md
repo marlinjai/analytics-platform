@@ -4,7 +4,7 @@ layout: overview
 description: "Hosted analytics for your website: pageviews, click heatmaps, session replay, A/B experiments and feature flags"
 order: 0
 icon: "📈"
-summary: Lumitra Analytics is a hosted service at analytics.lumitra.co: a small script on your website shows which pages visitors open, where they click, how far they scroll and, when you turn it on, a replay of their session. The same service runs A/B experiments and feature flags, so you test a change and measure the result in one place.
+summary: Lumitra Analytics is a hosted service at analytics.lumitra.co. A small script on your website shows which pages visitors open, where they click, how far they scroll and, when you turn it on, a replay of their session. The same service runs A/B experiments and feature flags, so you test a change and measure the result in one place.
 audience: Teams who run their own website or web app and want product analytics without building the pipeline themselves.
 features:
   - title: Pageviews and visitors
