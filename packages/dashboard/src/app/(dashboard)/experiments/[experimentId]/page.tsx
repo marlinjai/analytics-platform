@@ -15,6 +15,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
+import { ChevronDown, ChevronLeft } from 'lucide-react';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -636,15 +637,7 @@ curl -X POST https://analytics.lumitra.co/api/collect \\
         className="flex w-full items-center justify-between"
       >
         <h3 className="text-sm font-medium text-gray-300">Integration Code</h3>
-        <svg
-          className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       {open && (
         <div className="mt-3 space-y-3">
@@ -729,12 +722,7 @@ function ExperimentSettings({
         className="flex w-full items-center justify-between p-5 text-left"
       >
         <h3 className="text-sm font-medium text-gray-300">Experiment Settings</h3>
-        <svg
-          className={`h-4 w-4 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`}
-          fill="none" viewBox="0 0 24 24" stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown className={`h-4 w-4 text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
 
       {open && (
@@ -988,9 +976,7 @@ export default function ExperimentDetailPage() {
         href="/experiments"
         className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-200 transition"
       >
-        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
+        <ChevronLeft className="h-4 w-4" aria-hidden />
         Experiments
       </Link>
 

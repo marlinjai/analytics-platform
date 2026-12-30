@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useCurrentProjectId } from '@/components/layout/ProjectSwitcher';
 import { DateRangePicker } from '@/components/layout/DateRangePicker';
 import type { FunnelStep } from '@/lib/queries/funnels';
+import { Plus, X } from 'lucide-react';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -261,9 +262,7 @@ function CreateFunnelForm({
                 className="shrink-0 text-gray-600 hover:text-red-400 transition"
                 aria-label="Remove step"
               >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
+                <X className="h-4 w-4" aria-hidden />
               </button>
             )}
           </div>
@@ -274,9 +273,7 @@ function CreateFunnelForm({
             onClick={addStep}
             className="mt-1 flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 transition"
           >
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
+            <Plus className="h-3.5 w-3.5" aria-hidden />
             Add step
           </button>
         )}
