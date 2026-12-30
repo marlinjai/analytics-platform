@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
 // Preset definitions
@@ -185,9 +186,7 @@ function Calendar({ fromISO, toISO, onSelect }: CalendarProps) {
           className="rounded p-1 text-gray-400 hover:bg-gray-700 hover:text-gray-200 transition"
           aria-label="Previous month"
         >
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
+          <ChevronLeft className="h-4 w-4" aria-hidden />
         </button>
         <span className="text-sm font-semibold text-gray-200">
           {MONTH_NAMES[viewMonth]} {viewYear}
@@ -198,9 +197,7 @@ function Calendar({ fromISO, toISO, onSelect }: CalendarProps) {
           className="rounded p-1 text-gray-400 hover:bg-gray-700 hover:text-gray-200 disabled:cursor-not-allowed disabled:opacity-30 transition"
           aria-label="Next month"
         >
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
+          <ChevronRight className="h-4 w-4" aria-hidden />
         </button>
       </div>
 
@@ -342,9 +339,7 @@ export function DateRangePicker({ from, to, onChange }: Props) {
         aria-label="Open calendar date picker"
         aria-expanded={showCalendar}
       >
-        <svg className="h-3.5 w-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
+        <CalendarIcon className="h-3.5 w-3.5 text-gray-500" aria-hidden />
         <span>{fromDisplay}</span>
         <span className="text-gray-600">–</span>
         <span>{toDisplay}</span>

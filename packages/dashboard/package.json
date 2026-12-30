@@ -17,6 +17,7 @@
     "@marlinjai/auth-brain-sdk": "^2.0.0",
     "@marlinjai/auth-brain-shared": "^2.0.0",
     "bcryptjs": "^3.0.3",
+    "lucide-react": "^1.97.0",
     "maxmind": "^5.0.6",
     "next": "15.5.28",
     "postgres": "^3.4.8",

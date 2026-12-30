@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCurrentProjectId } from '@/components/layout/ProjectSwitcher';
+import { Plus } from 'lucide-react';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -360,9 +361,7 @@ function CreateExperimentForm({
             onClick={addVariant}
             className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 transition"
           >
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
+            <Plus className="h-3.5 w-3.5" aria-hidden />
             Add treatment variant
           </button>
 
@@ -451,9 +450,7 @@ function CreateExperimentForm({
             onClick={addGoal}
             className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 transition"
           >
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
+            <Plus className="h-3.5 w-3.5" aria-hidden />
             Add goal
           </button>
 

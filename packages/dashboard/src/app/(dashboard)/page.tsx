@@ -24,6 +24,7 @@ import { useCurrentProjectId } from '@/components/layout/ProjectSwitcher';
 import { FilterPills } from '@/components/layout/FilterPills';
 import { Onboarding } from '@/components/empty-states/Onboarding';
 import { NoData } from '@/components/empty-states/NoData';
+import { ChevronDown, Download, RefreshCw } from 'lucide-react';
 
 // ── Filter URL sync helpers ───────────────────────────────────
 
@@ -64,29 +65,9 @@ function ExportMenu({ onExport, disabled }: ExportMenuProps) {
         onClick={() => setOpen((o) => !o)}
         className="inline-flex items-center gap-1.5 rounded-lg border border-gray-700 bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700 hover:text-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <svg
-          className="h-3.5 w-3.5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-          />
-        </svg>
+        <Download className="h-3.5 w-3.5" aria-hidden />
         Export
-        <svg
-          className="h-3 w-3"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2.5}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown className="h-3.5 w-3.5" aria-hidden />
       </button>
 
       {open && (
@@ -139,19 +120,7 @@ function AutoRefreshToggle({ enabled, onToggle }: AutoRefreshToggleProps) {
       }`}
       title={enabled ? 'Auto-refresh on (every 30s) — click to disable' : 'Enable auto-refresh'}
     >
-      <svg
-        className={`h-3 w-3 ${enabled ? 'animate-spin [animation-duration:3s]' : ''}`}
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={2.5}
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-        />
-      </svg>
+      <RefreshCw className={`h-3.5 w-3.5 ${enabled ? 'animate-spin [animation-duration:3s]' : ''}`} aria-hidden />
       {enabled ? 'Auto-refresh on' : 'Auto-refresh'}
     </button>
   );

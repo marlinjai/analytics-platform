@@ -12,6 +12,8 @@
  * switch to an account that has the grant.
  */
 
+import { Lock } from 'lucide-react';
+
 export default function RequestAccessPage() {
   function signOut() {
     // Same pattern as the account page: a same-site form POST to auth-brain's
@@ -31,19 +33,7 @@ export default function RequestAccessPage() {
     <main className="flex min-h-screen items-center justify-center bg-gray-950 px-4">
       <div className="w-full max-w-md rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center shadow-xl">
         <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-gray-700 bg-gray-800">
-          <svg
-            className="h-6 w-6 text-gray-300"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={1.8}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-            />
-          </svg>
+          <Lock className="h-5 w-5 text-gray-300" aria-hidden />
         </div>
 
         <h1 className="text-lg font-semibold text-gray-100">Analytics access needed</h1>
