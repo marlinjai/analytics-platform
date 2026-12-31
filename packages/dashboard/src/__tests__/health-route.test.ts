@@ -44,4 +44,11 @@ describe('GET /api/health', () => {
     expect(body.checks.clickhouse).toBe('error');
     expect(response.status).toBe(200);
   });
+
+  it('reports the build commit in the x-build-commit header', async () => {
+    vi.stubEnv('BUILD_COMMIT', 'abc123');
+    const response = await GET(new NextRequest('http://localhost/api/health'));
+    expect(response.headers.get('x-build-commit')).toBe('abc123');
+    vi.unstubAllEnvs();
+  });
 });

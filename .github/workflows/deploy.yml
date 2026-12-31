@@ -27,6 +27,8 @@ jobs:
           context: .
           file: packages/dashboard/Dockerfile
           push: true
+          build-args: |
+            BUILD_COMMIT=${{ github.sha }}
           tags: |
             ghcr.io/marlinjai/analytics-dashboard:latest
             ghcr.io/marlinjai/analytics-dashboard:${{ github.sha }}
@@ -45,3 +47,14 @@ jobs:
     secrets:
       coolify_webhook: ${{ secrets.COOLIFY_WEBHOOK }}
       coolify_token: ${{ secrets.COOLIFY_TOKEN }}
+
+  live-commit:
+    # A green Coolify deploy once served the previous stylesheet (2026-12-31): the
+    # rollout pulled :latest before the new image was in the registry. Prove the
+    # live container reports the commit this run built.
+    needs: deploy-verify
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-live-commit.sh https://analytics.lumitra.co/api/health ${{ github.sha }}

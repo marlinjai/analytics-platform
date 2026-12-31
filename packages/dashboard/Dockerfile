@@ -38,6 +38,10 @@ FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+# The commit this image was built from, reported by /api/health so the deploy
+# workflow can prove the live container is the one it just pushed.
+ARG BUILD_COMMIT=unknown
+ENV BUILD_COMMIT=$BUILD_COMMIT
 
 COPY --from=infisical /bin/infisical /usr/local/bin/infisical
 RUN apk add --no-cache curl
