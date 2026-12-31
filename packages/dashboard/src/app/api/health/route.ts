@@ -48,6 +48,11 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json(
     { status, checks },
-    { status: strict && !healthy ? 503 : 200 },
+    {
+      status: strict && !healthy ? 503 : 200,
+      // The commit of the image that serves this request (build arg BUILD_COMMIT).
+      // A header, not a body field, so the public API spec stays unchanged.
+      headers: { 'x-build-commit': process.env.BUILD_COMMIT ?? 'unknown' },
+    },
   );
 }
