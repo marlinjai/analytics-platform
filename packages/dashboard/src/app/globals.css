@@ -1,1 +1,6 @@
 @import 'tailwindcss';
+
+/* Lucide icons sit in fixed-width flex buttons: never let them shrink below their size class. */
+svg.lucide {
+  flex-shrink: 0;
+}
