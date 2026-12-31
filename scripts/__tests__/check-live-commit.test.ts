@@ -24,11 +24,14 @@ async function live(commit: string | null): Promise<string> {
 // Async spawn: the test server lives in this process, so the event loop must stay free.
 function run(url: string, want: string): Promise<{ status: number | null }> {
   return new Promise((resolve) => {
-    spawn("bash", [script, url, want, "2", "0"], { stdio: "ignore" }).on("close", (status) => resolve({ status }));
+    spawn("bash", [script, url, want, "2", "1"], { stdio: "ignore" }).on("close", (status) => resolve({ status }));
   });
 }
 
-afterEach(() => new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve())));
+afterEach(() => {
+  server?.closeAllConnections();
+  return new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()));
+});
 
 describe("check-live-commit.sh", () => {
   it("passes when the live app serves the deployed commit", async () => {
@@ -39,5 +42,13 @@ describe("check-live-commit.sh", () => {
   });
   it("fails when the live app reports no commit at all", async () => {
     expect((await run(await live(null), "abc123")).status).toBe(1);
+  });
+  it("counts request time against the limit when the app never answers", async () => {
+    server = createServer(() => {});
+    await new Promise<void>((resolve) => server!.listen(0, "127.0.0.1", resolve));
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/health`;
+    const started = Date.now();
+    expect((await run(url, "abc123")).status).toBe(1);
+    expect(Date.now() - started).toBeLessThan(5000);
   });
 });
