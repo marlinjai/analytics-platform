@@ -1,4 +1,4 @@
-<!-- aos:generated sha256=c1daec5a1a278fed84ae4f0d140a6c1e0f90b61a5c06fd599ea65ff664d6eb14: this file is written by the Agentic OS (os.lumitra.co), do not edit it by hand. Use `aos roadmap` or os.lumitra.co. -->
+<!-- aos:generated sha256=b8b46fab3dc058262b20825feffcd28c08783c6d2133f03c81b6ff2732312459: this file is written by the Agentic OS (os.lumitra.co), do not edit it by hand. Use `aos roadmap` or os.lumitra.co. -->
 # Roadmap
 
 ## Phase 0: Scaffold (complete)
@@ -190,3 +190,4 @@ full source notes.
 - [x] Restrict project keys (ap_live_, public in every page) to event ingestion and public config; today they have admin rights over their project's management API including replays, keys and allowed origins (auth-api.ts projectKeyForbidden). Awaiting Marlin's choice, coordinator inbox 20261215-214058 (recommended: management through service-account keys, update CLI skill template) (2026-12-16) <!-- aos:LUM-1672 -->
 - [ ] Settings toggles for replay, heatmaps and scroll are stored and served by /api/projects/{id}/config but the tracker ignores them (only recordCanvas is read): make them server-side kill switches (enableReplay and enableTracking no-op when off) or remove them from Settings (2026-12-15) <!-- aos:LUM-1673 -->
 - [x] 2026-12-30: move this app's interface icons to Lucide (lucide-react) at the size and stroke of the icon rule in @marlinjai/suite-theme-core (decided by Marlin 2026-12-30: one icon set across the suite); no hand-drawn icons except the logo (2026-12-31) <!-- aos:LUM-1716 -->
+- [ ] test: scripts/__tests__/sdk-reference.test.ts is flaky: TypeDoc sometimes lists the type of fetch with three signatures instead of two; write the option's type out so the page is always the same (2027-01-01) <!-- aos:LUM-1731 -->
