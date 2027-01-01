@@ -35,14 +35,30 @@ jobs:
           push: true
           build-args: |
             BUILD_COMMIT=${{ github.sha }}
+          # Never :latest here: the server pulls that tag, and only release-gate may move it.
           tags: |
-            ghcr.io/marlinjai/analytics-dashboard:latest
             ghcr.io/marlinjai/analytics-dashboard:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy-verify:
+  # Nothing goes live until the tests of exactly this commit passed; until then, and
+  # when they fail, the live version stays live.
+  release-gate:
     needs: build-and-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    steps:
+      - uses: marlinjai/actions-shared/release-gate@release-gate-v1
+        with:
+          workflows: verify.yml
+          image: ghcr.io/marlinjai/analytics-dashboard
+
+  deploy-verify:
+    needs: release-gate
     permissions:
       contents: read
       deployments: write
