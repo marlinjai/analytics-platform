@@ -65,4 +65,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: bash scripts/check-live-commit.sh https://analytics.lumitra.co/api/health ${{ github.sha }}

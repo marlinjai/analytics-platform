@@ -3,7 +3,10 @@
  * once served the previous build (2026-12-31). It must fail when the live app
  * reports another commit (an old image), and pass when it reports the deployed one.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
@@ -22,9 +25,9 @@ async function live(commit: string | null): Promise<string> {
 }
 
 // Async spawn: the test server lives in this process, so the event loop must stay free.
-function run(url: string, want: string): Promise<{ status: number | null }> {
+function run(url: string, want: string, cwd?: string): Promise<{ status: number | null }> {
   return new Promise((resolve) => {
-    spawn("bash", [script, url, want, "2", "1"], { stdio: "ignore" }).on("close", (status) => resolve({ status }));
+    spawn("bash", [script, url, want, "2", "1"], { stdio: "ignore", cwd }).on("close", (status) => resolve({ status }));
   });
 }
 
@@ -50,5 +53,31 @@ describe("check-live-commit.sh", () => {
     const started = Date.now();
     expect((await run(url, "abc123")).status).toBe(1);
     expect(Date.now() - started).toBeLessThan(5000);
+  });
+
+  describe("overlapping deploys", () => {
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd, encoding: "utf8" }).trim();
+    function repo() {
+      const dir = mkdtempSync(join(tmpdir(), "live-commit-"));
+      git(dir, "init", "-q");
+      git(dir, "commit", "-q", "--allow-empty", "-m", "a");
+      const a = git(dir, "rev-parse", "HEAD");
+      git(dir, "commit", "-q", "--allow-empty", "-m", "b");
+      const b = git(dir, "rev-parse", "HEAD");
+      return { dir, a, b };
+    }
+    it("passes when a newer commit containing the deployed one is live", async () => {
+      const { dir, a, b } = repo();
+      expect((await run(await live(b), a, dir)).status).toBe(0);
+    });
+    it("fails when an older commit is live", async () => {
+      const { dir, a, b } = repo();
+      expect((await run(await live(a), b, dir)).status).toBe(1);
+    });
+    it("fails when the live commit is unrelated to the deployed one", async () => {
+      const { dir, a } = repo();
+      expect((await run(await live("f".repeat(40)), a, dir)).status).toBe(1);
+    });
   });
 });
